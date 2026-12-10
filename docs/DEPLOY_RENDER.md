@@ -2,25 +2,13 @@
 
 ## Container
 
-```dockerfile
-FROM debian:bookworm-slim AS build
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential nodejs npm && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY . .
-RUN make -C csrc && sh shell/train.sh && npm ci --prefix web && npm run build --prefix web && npm ci --omit=dev --prefix server
+The [Dockerfile](../Dockerfile) has three stages:
 
-FROM node:20-bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends tini gawk curl && rm -rf /var/lib/apt/lists/* && useradd -m app
-WORKDIR /app
-COPY --from=build /app/bin ./bin
-COPY --from=build /app/shell ./shell
-COPY --from=build /app/web/dist ./web/dist
-COPY --from=build /app/server ./server
-USER app
-ENV PORT=10000 DATA_DIR=/tmp/triage
-ENTRYPOINT ["/usr/bin/tini","--"]
-CMD ["node","server/index.js"]
-```
+| Stage | Base | Does |
+|---|---|---|
+| `build` | `debian:bookworm-slim` + gcc | `make -C csrc test`: compiles the C engine and runs its unit tests (fails the build on any warning or failed test) |
+| `web` | `node:20-bookworm-slim` | `npm ci` + `npm run build` in `web/` (type-check + Vite bundle) |
+| runtime | `node:20-bookworm-slim` + tini, gawk, curl | copies `bin/`, `server/`, `shell/`, `web/dist → public/`; trains the Naive Bayes model (`shell/train.sh`, fails under 85 % accuracy); runs as `node` (uid 1000) under tini |
 
 ## `render.yaml`
 

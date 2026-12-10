@@ -1,9 +1,9 @@
 schema_version: 1
 plan_path: docs/IMPLEMENTATION_PLAN.md
-plan_sha256: 271da2816e631992fb65046824e637e2765f025ad5ecdd624b4dcf985b5a764f
-plan_size: 23782
-plan_mtime_ns: 1796927188530355787
-built: '2026-12-10T18:26:28+00:00'
+plan_sha256: 65947534926b58751b5273343f8b37c474a0f47b3809356f99d9c57d640866e2
+plan_size: 24079
+plan_mtime_ns: 1796927710605538568
+built: '2026-12-10T18:35:10+00:00'
 current_phase: P5
 phases:
 - phase_id: P1
@@ -193,16 +193,17 @@ phases:
   evidence_pointer: null
   section:
     start: 7924
-    end: 9618
+    end: 9792
 - phase_id: P6
   phase_name: Deploy
-  status: PLANNED
+  status: IN_PROGRESS
   objective: 'Public URL on Render free tier. Steps: [DEPLOY_RENDER.md](DEPLOY_RENDER.md).'
-  active_tasks: []
+  active_tasks:
+  - T-601
   tasks:
   - id: T-601
     title: Push to GitHub, connect Render blueprint
-    status: PLANNED
+    status: IN_PROGRESS
   - id: T-602
     title: '`api_health.sh` against the public URL'
     status: PLANNED
@@ -220,8 +221,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 9618
-    end: 10288
+    start: 9792
+    end: 10470
 - phase_id: P7
   phase_name: Verification and rehearsal
   status: PLANNED
@@ -250,8 +251,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 10288
-    end: 11114
+    start: 10470
+    end: 11296
 - phase_id: P8
   phase_name: Presentation (10 slides, SVIT)
   status: PLANNED
@@ -271,8 +272,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11114
-    end: 11619
+    start: 11296
+    end: 11801
 - phase_id: P9
   phase_name: Report / case study (last)
   status: PLANNED
@@ -298,5 +299,5 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11619
-    end: 12381
+    start: 11801
+    end: 12563
