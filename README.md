@@ -57,10 +57,10 @@ Start with [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md). Specs: [P
 
 | Name | USN |
 |---|---|
-| — | 1VA24CI___ |
-| — | 1VA24CI___ |
-| — | 1VA24CI___ |
-| — | 1VA24CI___ |
+| Vikas Reddy M K | 1VA24CI119 |
+| Vikhyath M | 1VA24CI120 |
+| Vinod Kumar K V | 1VA24CI121 |
+| Vishrutha M D | 1VA24CI122 |
 
 Guide: Mrs. Anitha M C, Assistant Professor, Dept. of CSE (AI & ML).
 
