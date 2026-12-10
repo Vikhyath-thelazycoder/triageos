@@ -10,6 +10,7 @@ model:
 test: all
 	$(MAKE) -C csrc test
 	sh tests/test_shell.sh
+	sh tests/test_engine.sh
 	sh tests/smoke.sh
 
 clean:

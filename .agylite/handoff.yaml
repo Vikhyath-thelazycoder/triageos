@@ -1,7 +1,7 @@
-written: '2026-12-10T13:21:01+00:00'
+written: '2026-12-10T17:46:08+00:00'
 session: null
-done: 'P1 committed 5caa554. P2: gen_data/train/triage/submit/queue_report/sla_monitor/api_health/rush_hour/menu + lib awk;
-  12/12 shell tests macOS+gawk+mawk; Docker trains model at build'
-left: P2 uncommitted; T-204/T-208 API mode need P4
-next: 'P3: ticket_store.c, triage_worker.c, sla_daemon.c, event_tail.c, ticketctl.c (ticketctl --tsv must match the TSV header
-  in PART_A_SHELL.md)'
+done: 'P2 committed dac3869. P3: ticket_store + triage_worker/sla_daemon/event_tail/ticketctl; tests/test_engine.sh 16/16
+  macOS clang + Debian gcc; docker build ok'
+left: T-305 gateway-view check needs P4; T-204/T-208 API mode needs P4
+next: 'P4: server/ gateway - POST /api/complaints execFile(bin/triage_worker, [room]) with stdin, sla.fifo reader -> SSE ticket.escalated,
+  ticketctl -j for reads'

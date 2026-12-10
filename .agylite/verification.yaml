@@ -40,3 +40,21 @@ results:
   result: VERIFIED
   evidence: menu over A0-A7; manual run pending screenshots P7
   at: '2026-12-10T13:20:56+00:00'
+- task: T-301
+  result: VERIFIED
+  evidence: 'test_store TB-1: 100 forked writers -> 100 distinct whole records; TB-1b 10 concurrent triage_workers -> 10 ids
+    (clang macOS + gcc Debian)'
+  at: '2026-12-10T17:45:46+00:00'
+- task: T-302
+  result: VERIFIED
+  evidence: TB-2 11-step trace (fork/execl/waitpid real us), TB-3 exit 2, TB-4 1000-byte cut, injection never executed; Docker
+    image run
+  at: '2026-12-10T17:45:46+00:00'
+- task: T-303
+  result: VERIFIED
+  evidence: TB-5 escalation on FIFO <=3 s, once only; TB-6 USR1 reload logged; TB-7 TERM exit 0 + reader EOF
+  at: '2026-12-10T17:45:46+00:00'
+- task: T-304
+  result: VERIFIED
+  evidence: TB-8 exactly 3 appended lines (old skipped), TB-8b follows truncation
+  at: '2026-12-10T17:45:46+00:00'

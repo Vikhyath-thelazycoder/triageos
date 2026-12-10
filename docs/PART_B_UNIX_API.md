@@ -24,6 +24,16 @@ struct ticket {            /* fixed 512 bytes: record n lives at offset n*512 */
 };
 ```
 
+## As built (P3)
+
+Files: `csrc/ticket.h` (record + shared API), `csrc/ticket_store.c` (store, SLA table, JSON, `events.log`), one `.c` per program linked with it, `csrc/test_store.c`, `tests/test_engine.sh`. Build: `make` (clang on macOS, gcc on Debian, `-std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic`). Test: `make test`.
+
+- **Ids.** Record 0 of `tickets.dat` is a header, so ticket ids start at 1 and id = record index. Outside the engine a ticket is named `TKT-<1000+id>` (id 4 = `TKT-1004`); `ticketctl` accepts either form.
+- **Locks.** Byte 0 is the "new id" lock (held while `fstat` picks the next id and the record is written), `[id*512, 512)` is the record lock. Header lock is always taken before a record lock, so there is no deadlock.
+- **Data dir.** `$DATA_DIR` (default `/tmp/triage`): `tickets.dat`, `events.log`, `sla.fifo`, optional `sla.tsv` (`P1 120` per line) that overrides the default SLA table.
+- **Worker trace** (11 steps): read stdin → pipe ×2 → fork → exec triage.sh (child) → write to pipe → read from pipe → waitpid → Naive Bayes → rules → store (`fcntl + lseek + write`) → append event. Output: `{ok, error, ticket, reasons[], scores{}, trace{pid, total_us, steps[]}}`. A hung classifier is killed after 10 s (`alarm` → `kill(-pgid, SIGKILL)`; the child runs in its own process group).
+- **Daemon FIFO.** Opened `O_WRONLY|O_NONBLOCK` on each tick until a reader exists, so the daemon never blocks on a missing gateway. Lines: `ESCALATE <room> TKT-n <old> <new>`. Escalation also sets a new `due = now + SLA(new priority)`.
+
 ## Programs
 
 ### B1 · `ticket_store.c` (library + tests)
@@ -68,21 +78,21 @@ Exit codes: 0 ok, 2 classifier failed (`WEXITSTATUS`), 3 storage error. The trac
 
 ### B5 · `ticketctl.c`: admin CLI
 
-`ticketctl list|show ID|resolve ID|--tsv` over `ticket_store`. Uses `getopt`, `strftime`. Gives clean terminal screenshots for the report.
+`ticketctl [-j] [-r room] list | --tsv | show ID | resolve ID | reply ID | refund ID` over `ticket_store`. `-j` prints JSON (for the gateway), `--tsv` prints the header row Part A's `queue_report.sh` and `sla_monitor.sh` read. Uses `getopt`, `strftime`, `localtime_r`. Exit 0 ok, 1 usage, 2 no such ticket, 3 storage error. Gives clean terminal screenshots for the report.
 
 ## Test cases (fill "Actual" during P7)
 
 | ID | Program | Scenario | Expected | Actual |
 |---|---|---|---|---|
-| TB-1 | ticket_store | 100 concurrent writers | 100 distinct valid records | |
-| TB-2 | triage_worker | S1 text | JSON with category Payment, trace ≥ 9 steps | |
-| TB-3 | triage_worker | triage.sh missing | exit 2, error in trace | |
-| TB-4 | triage_worker | 5 KB input | truncated to 1000, still ok | |
-| TB-5 | sla_daemon | ticket due in 2 s | escalation line on FIFO in ≤ 3 s | |
-| TB-6 | sla_daemon | `kill -USR1` | "reloaded" in log | |
-| TB-7 | sla_daemon | `kill -TERM` | exit 0, FIFO closed | |
-| TB-8 | event_tail | append 3 lines | exactly 3 lines printed | |
-| TB-9 | ticketctl | resolve 4 | record 4 resolved timestamp set | |
+| TB-1 | ticket_store | 100 concurrent writers | 100 distinct valid records | pass: 100 distinct whole records (+ TB-1b: 10 concurrent workers → 10 ids) |
+| TB-2 | triage_worker | S1 text | JSON with category Payment, trace ≥ 9 steps | pass: payment/P1, 11 steps; metacharacters never executed |
+| TB-3 | triage_worker | triage.sh missing | exit 2, error in trace | pass: exit 2, "classifier failed: exit status 127" |
+| TB-4 | triage_worker | 5 KB input | truncated to 1000, still ok | pass: step 1 ret 1000, "truncated to 1000" |
+| TB-5 | sla_daemon | ticket due in 2 s | escalation line on FIFO in ≤ 3 s | pass: escalated once, ≤ 3 s, P_n → P_n-1 |
+| TB-6 | sla_daemon | `kill -USR1` | "reloaded" in log | pass: `sla.reload` line |
+| TB-7 | sla_daemon | `kill -TERM` | exit 0, FIFO closed | pass: exit 0, FIFO reader gets EOF |
+| TB-8 | event_tail | append 3 lines | exactly 3 lines printed | pass: exactly 3 (+ TB-8b follows truncation) |
+| TB-9 | ticketctl | resolve 4 | record 4 resolved timestamp set | pass: `resolved` set, logged; `queue_report.sh` reads `--tsv` |
 
 ## System calls used (report table)
 

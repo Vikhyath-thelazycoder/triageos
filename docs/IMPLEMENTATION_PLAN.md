@@ -67,16 +67,16 @@ Objective: Six POSIX `sh` programs plus a menu, portable across macOS and Debian
 | T-209 | `menu.sh` (case-driven menu over all programs) | VERIFIED | T-204…T-208 | — | — | — | manual | Every option runs |
 
 ## P3 · Part B: Unix API programs in C
-Status: PLANNED · Depends: P2 · Paths: csrc/ · Flags: testing · Evidence: —
+Status: PARTIALLY_COMPLETE · Depends: P2 · Paths: csrc/ · Flags: testing · Evidence: —
 Objective: The C engine the gateway calls for every complaint. Spec: [PART_B_UNIX_API.md](PART_B_UNIX_API.md).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-301 | `ticket.h` fixed-size record + `ticket_store.c` (open/lseek/read/write, `fcntl` record locks) | PLANNED | — | — | bounds checks | — | 100 concurrent writers | No corrupt records |
-| T-302 | `triage_worker.c`: pipe + fork + dup2 + execl(`triage.sh`) + waitpid; emits JSON trace | PLANNED | T-203, T-301 | — | stdin only | — | fixtures | Trace has every syscall step |
-| T-303 | `sla_daemon.c`: setitimer/SIGALRM loop, SIGUSR1 reload, SIGTERM clean exit, writes to FIFO | PLANNED | T-301 | — | — | — | short SLA fixture | Escalation event within 1 s of breach |
-| T-304 | `event_tail.c`: stat + lseek follow of `events.log` (tail -f in C) | PLANNED | — | — | — | — | append test | Streams new lines only |
-| T-305 | `ticketctl.c`: CLI to list/show/resolve (used in report screenshots) | PLANNED | T-301 | — | — | — | manual | Matches gateway view |
+| T-301 | `ticket.h` fixed-size record + `ticket_store.c` (open/lseek/read/write, `fcntl` record locks) | VERIFIED | — | — | bounds checks | — | 100 concurrent writers | No corrupt records |
+| T-302 | `triage_worker.c`: pipe + fork + dup2 + execl(`triage.sh`) + waitpid; emits JSON trace | VERIFIED | T-203, T-301 | — | stdin only | — | fixtures | Trace has every syscall step |
+| T-303 | `sla_daemon.c`: setitimer/SIGALRM loop, SIGUSR1 reload, SIGTERM clean exit, writes to FIFO | VERIFIED | T-301 | — | — | — | short SLA fixture | Escalation event within 1 s of breach |
+| T-304 | `event_tail.c`: stat + lseek follow of `events.log` (tail -f in C) | VERIFIED | — | — | — | — | append test | Streams new lines only |
+| T-305 | `ticketctl.c`: CLI to list/show/resolve (used in report screenshots) | READY_FOR_VERIFICATION | T-301 | — | — | — | manual | Matches gateway view |
 
 ## P4 · Gateway API (Node)
 Status: PLANNED · Depends: P3 · Paths: server/ · Flags: testing, security · Evidence: —
@@ -151,6 +151,7 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 |---|---|
 | 2026-12-10 | Plan created: 9 phases, decisions D-001…D-006 |
 | 2026-12-10 | Prototype v2: animated API calls, refund API (`POST /api/payments/refund`), outbound delivery flow, customer mood |
+| 2026-12-10 | P3: store + 4 C programs; TB-1…TB-9 16/16 on macOS clang and Debian gcc `-Werror`; Docker build runs `make test`; T-305 "matches gateway view" waits for P4 |
 | 2026-12-10 | P2: 8 shell programs + gen_data.sh; NB in awk 95.3% hold-out; 12/12 shell tests on macOS, gawk, mawk; T-204/T-208 API mode waits for P4 |
 | 2026-12-10 | P1 done: clang + gcc `-Werror` build, gateway health/static with traversal + malformed-URL guards, Docker (non-root, tini) smoke 6/6 |
 | 2026-12-10 | T-501: PLANNED → IN_PROGRESS |
@@ -195,3 +196,19 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-10 | T-208: PLANNED → IN_PROGRESS |
 | 2026-12-10 | T-208: IN_PROGRESS → PARTIALLY_COMPLETE |
 | 2026-12-10 | P2: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-10 | P3: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-301: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-301: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-302: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-302: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-303: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-303: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-304: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-304: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-305: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-305: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-301: READY_FOR_VERIFICATION → VERIFIED (evidence: test_store TB-1: 100 forked writers -> 100 distinct whole records; TB-1b 10 concurrent triage_workers -> 10 ids (clang macOS + gcc Debian)) |
+| 2026-12-10 | T-302: READY_FOR_VERIFICATION → VERIFIED (evidence: TB-2 11-step trace (fork/execl/waitpid real us), TB-3 exit 2, TB-4 1000-byte cut, injection never executed; Docker image run) |
+| 2026-12-10 | T-303: READY_FOR_VERIFICATION → VERIFIED (evidence: TB-5 escalation on FIFO <=3 s, once only; TB-6 USR1 reload logged; TB-7 TERM exit 0 + reader EOF) |
+| 2026-12-10 | T-304: READY_FOR_VERIFICATION → VERIFIED (evidence: TB-8 exactly 3 appended lines (old skipped), TB-8b follows truncation) |
+| 2026-12-10 | P3: IN_PROGRESS → PARTIALLY_COMPLETE |

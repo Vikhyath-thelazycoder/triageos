@@ -1,9 +1,9 @@
 schema_version: 1
 plan_path: docs/IMPLEMENTATION_PLAN.md
-plan_sha256: cb0f354f46e1ab1d77133b774cf6acb9931e8bdfb3c5c18c49913be28f926913
-plan_size: 16095
-plan_mtime_ns: 1796908857006901099
-built: '2026-12-10T13:20:57+00:00'
+plan_sha256: c2e064832a3cf733d9814c55fe86ecc6707315eb5a572a18b64d094b886daed4
+plan_size: 17500
+plan_mtime_ns: 1796924762049447325
+built: '2026-12-10T17:46:02+00:00'
 current_phase: P2
 phases:
 - phase_id: P1
@@ -84,25 +84,26 @@ phases:
     end: 5153
 - phase_id: P3
   phase_name: 'Part B: Unix API programs in C'
-  status: PLANNED
+  status: PARTIALLY_COMPLETE
   objective: 'The C engine the gateway calls for every complaint. Spec: [PART_B_UNIX_API.md](PART_B_UNIX_API.md).'
-  active_tasks: []
+  active_tasks:
+  - T-305
   tasks:
   - id: T-301
     title: '`ticket.h` fixed-size record + `ticket_store.c` (open/lseek/read/write, `fcntl` record locks)'
-    status: PLANNED
+    status: VERIFIED
   - id: T-302
     title: '`triage_worker.c`: pipe + fork + dup2 + execl(`triage.sh`) + waitpid; emits JSON trace'
-    status: PLANNED
+    status: VERIFIED
   - id: T-303
     title: '`sla_daemon.c`: setitimer/SIGALRM loop, SIGUSR1 reload, SIGTERM clean exit, writes to FIFO'
-    status: PLANNED
+    status: VERIFIED
   - id: T-304
     title: '`event_tail.c`: stat + lseek follow of `events.log` (tail -f in C)'
-    status: PLANNED
+    status: VERIFIED
   - id: T-305
     title: '`ticketctl.c`: CLI to list/show/resolve (used in report screenshots)'
-    status: PLANNED
+    status: READY_FOR_VERIFICATION
   dependencies:
   - P2
   affected_paths:
@@ -114,7 +115,7 @@ phases:
   evidence_pointer: null
   section:
     start: 5153
-    end: 6367
+    end: 6397
 - phase_id: P4
   phase_name: Gateway API (Node)
   status: PLANNED
@@ -149,8 +150,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 6367
-    end: 7723
+    start: 6397
+    end: 7753
 - phase_id: P5
   phase_name: 'Frontend: the three screens'
   status: IN_PROGRESS
@@ -193,8 +194,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 7723
-    end: 9410
+    start: 7753
+    end: 9440
 - phase_id: P6
   phase_name: Deploy
   status: PLANNED
@@ -221,8 +222,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 9410
-    end: 10080
+    start: 9440
+    end: 10110
 - phase_id: P7
   phase_name: Verification and rehearsal
   status: PLANNED
@@ -251,8 +252,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 10080
-    end: 10906
+    start: 10110
+    end: 10936
 - phase_id: P8
   phase_name: Presentation (10 slides, SVIT)
   status: PLANNED
@@ -272,8 +273,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 10906
-    end: 11411
+    start: 10936
+    end: 11441
 - phase_id: P9
   phase_name: Report / case study (last)
   status: PLANNED
@@ -299,5 +300,5 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11411
-    end: 12173
+    start: 11441
+    end: 12203
