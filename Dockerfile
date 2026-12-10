@@ -13,6 +13,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends tini gawk curl 
 WORKDIR /app
 COPY --from=build /app/bin ./bin
 COPY server ./server
+COPY shell ./shell
+# Part A: train the Naive Bayes model into the image (fails the build if accuracy < 85%)
+RUN sh shell/train.sh
 # shortcut: the prototype is the public page until the Vite build replaces it in P5
 COPY prototype ./public
 USER node

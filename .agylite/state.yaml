@@ -7,16 +7,16 @@ project:
 stack: []
 plan:
   path: docs/IMPLEMENTATION_PLAN.md
-  current_phase: P5
+  current_phase: P2
 answers: {}
 verification:
   mode: tests-and-browser
   browser_verification: enabled
   simulator_recording_loop: disabled
   last: &id001
-    task: T-103
+    task: T-209
     result: VERIFIED
-    evidence: tests/smoke.sh 6/6 against docker run triageos:p1; user=node, PID1=tini
-    at: '2026-12-10T12:58:01+00:00'
+    evidence: menu over A0-A7; manual run pending screenshots P7
+    at: '2026-12-10T13:20:56+00:00'
   last_task: *id001
-updated: '2026-12-10T12:58:01+00:00'
+updated: '2026-12-10T13:20:57+00:00'

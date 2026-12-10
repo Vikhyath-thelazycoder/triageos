@@ -1,0 +1,13 @@
+cat	sev	pri	team	text
+payment	high	P1	Billing	I was charged twice for order KV-20931. ₹4,998 left my account for one pair of headphones. Please refund the extra amount.
+security	critical	P0	Trust & Safety	Someone changed my password and placed an order I did not make. I got an OTP I never asked for.
+delivery	medium	P2	Logistics	My order was supposed to arrive Monday. It is Thursday and it is still not delivered, tracking has not moved.
+product	medium	P3	Fulfilment	I ordered the blue case but received a black one instead. The box was also damaged.
+refund	high	P2	Billing	I returned the backpack 10 days ago and the refund is still not credited to my account.
+feedback	low	P4	Customer care	Would love a gift-wrap option at checkout for festivals.
+payment	critical	P0	Billing	URGENT!!! my card got debited ₹999 twice
+delivery	high	P2	Logistics	Order KV-11111 still not delivered after 9 days
+product	medium	P3	Fulfilment	The lamp arrived broken
+feedback	low	P4	Customer care	Please add dark mode
+security	critical	P0	Trust & Safety	Unauthorized transaction of ₹5,000 on my wallet
+refund	high	P2	Billing	Refund of ₹3,500 not received

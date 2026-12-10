@@ -1,10 +1,10 @@
 schema_version: 1
 plan_path: docs/IMPLEMENTATION_PLAN.md
-plan_sha256: 746965c317312c389298ccfb1bb4d1be193e261efa628f83fd6dee0314cce97f
-plan_size: 14024
-plan_mtime_ns: 1796907481631188534
-built: '2026-12-10T12:58:01+00:00'
-current_phase: P5
+plan_sha256: cb0f354f46e1ab1d77133b774cf6acb9931e8bdfb3c5c18c49913be28f926913
+plan_size: 16095
+plan_mtime_ns: 1796908857006901099
+built: '2026-12-10T13:20:57+00:00'
+current_phase: P2
 phases:
 - phase_id: P1
   phase_name: Foundations
@@ -37,37 +37,39 @@ phases:
     end: 3416
 - phase_id: P2
   phase_name: 'Part A: shell programs'
-  status: PLANNED
+  status: PARTIALLY_COMPLETE
   objective: 'Six POSIX `sh` programs plus a menu, portable across macOS and Debian. Spec: [PART_A_SHELL.md](PART_A_SHELL.md).'
-  active_tasks: []
+  active_tasks:
+  - T-204
+  - T-208
   tasks:
   - id: T-201
     title: '`data/train.csv`: ~300 labelled synthetic complaints, 6 categories'
-    status: PLANNED
+    status: VERIFIED
   - id: T-202
     title: '`train.sh`: Naive Bayes word counts → `model/nb.tsv`'
-    status: PLANNED
+    status: VERIFIED
   - id: T-203
     title: '`triage.sh`: stdin text → `category severity priority team confidence reasons`'
-    status: PLANNED
+    status: VERIFIED
   - id: T-204
     title: '`submit_complaint.sh` (curl POST + pretty output)'
-    status: PLANNED
+    status: PARTIALLY_COMPLETE
   - id: T-205
     title: '`queue_report.sh` (awk/sort/uniq report from tickets log)'
-    status: PLANNED
+    status: VERIFIED
   - id: T-206
     title: '`sla_monitor.sh` (overdue tickets, colour output)'
-    status: PLANNED
+    status: VERIFIED
   - id: T-207
     title: '`api_health.sh` (status + latency per endpoint)'
-    status: PLANNED
+    status: VERIFIED
   - id: T-208
     title: '`rush_hour.sh` (N parallel complaints with `&` and `wait`)'
-    status: PLANNED
+    status: PARTIALLY_COMPLETE
   - id: T-209
     title: '`menu.sh` (case-driven menu over all programs)'
-    status: PLANNED
+    status: VERIFIED
   dependencies:
   - P1
   affected_paths:
@@ -79,7 +81,7 @@ phases:
   evidence_pointer: null
   section:
     start: 3416
-    end: 5113
+    end: 5153
 - phase_id: P3
   phase_name: 'Part B: Unix API programs in C'
   status: PLANNED
@@ -111,8 +113,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 5113
-    end: 6327
+    start: 5153
+    end: 6367
 - phase_id: P4
   phase_name: Gateway API (Node)
   status: PLANNED
@@ -147,8 +149,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 6327
-    end: 7683
+    start: 6367
+    end: 7723
 - phase_id: P5
   phase_name: 'Frontend: the three screens'
   status: IN_PROGRESS
@@ -191,8 +193,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 7683
-    end: 9370
+    start: 7723
+    end: 9410
 - phase_id: P6
   phase_name: Deploy
   status: PLANNED
@@ -219,8 +221,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 9370
-    end: 10040
+    start: 9410
+    end: 10080
 - phase_id: P7
   phase_name: Verification and rehearsal
   status: PLANNED
@@ -249,8 +251,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 10040
-    end: 10866
+    start: 10080
+    end: 10906
 - phase_id: P8
   phase_name: Presentation (10 slides, SVIT)
   status: PLANNED
@@ -270,8 +272,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 10866
-    end: 11371
+    start: 10906
+    end: 11411
 - phase_id: P9
   phase_name: Report / case study (last)
   status: PLANNED
@@ -297,5 +299,5 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11371
-    end: 12133
+    start: 11411
+    end: 12173

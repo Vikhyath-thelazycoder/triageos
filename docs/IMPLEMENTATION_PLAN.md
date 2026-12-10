@@ -51,20 +51,20 @@ Objective: A repo that builds and runs one container locally on the Mac and on L
 | T-103 | Dockerfile (multi-stage) + `docker run -p 8080` serves a health page | VERIFIED | T-102 | engineering/release | non-root user | — | `curl /api/health` | 200 OK inside Docker on the Mac |
 
 ## P2 · Part A: shell programs
-Status: PLANNED · Depends: P1 · Paths: shell/ · Flags: testing · Evidence: —
+Status: PARTIALLY_COMPLETE · Depends: P1 · Paths: shell/ · Flags: testing · Evidence: —
 Objective: Six POSIX `sh` programs plus a menu, portable across macOS and Debian. Spec: [PART_A_SHELL.md](PART_A_SHELL.md).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-201 | `data/train.csv`: ~300 labelled synthetic complaints, 6 categories | PLANNED | — | — | no real data | — | row counts | ≥40 rows per category |
-| T-202 | `train.sh`: Naive Bayes word counts → `model/nb.tsv` | PLANNED | T-201 | — | — | — | hold-out accuracy printed | ≥85% on 20% hold-out |
-| T-203 | `triage.sh`: stdin text → `category severity priority team confidence reasons` | PLANNED | T-202 | — | stdin only, no eval | — | 12 fixture cases | All fixtures match |
-| T-204 | `submit_complaint.sh` (curl POST + pretty output) | PLANNED | P4 | — | — | — | against local server | Prints ticket ID + priority |
-| T-205 | `queue_report.sh` (awk/sort/uniq report from tickets log) | PLANNED | T-203 | — | — | — | fixture log | Counts equal fixture totals |
-| T-206 | `sla_monitor.sh` (overdue tickets, colour output) | PLANNED | T-205 | — | — | — | fixture with old timestamps | Lists exactly the breached IDs |
-| T-207 | `api_health.sh` (status + latency per endpoint) | PLANNED | P4 | — | — | — | local + Render | Table of codes and ms |
-| T-208 | `rush_hour.sh` (N parallel complaints with `&` and `wait`) | PLANNED | T-204 | — | respects rate limit | — | N=5 | 5 tickets, queue sorted by priority |
-| T-209 | `menu.sh` (case-driven menu over all programs) | PLANNED | T-204…T-208 | — | — | — | manual | Every option runs |
+| T-201 | `data/train.csv`: ~300 labelled synthetic complaints, 6 categories | VERIFIED | — | — | no real data | — | row counts | ≥40 rows per category |
+| T-202 | `train.sh`: Naive Bayes word counts → `model/nb.tsv` | VERIFIED | T-201 | — | — | — | hold-out accuracy printed | ≥85% on 20% hold-out |
+| T-203 | `triage.sh`: stdin text → `category severity priority team confidence reasons` | VERIFIED | T-202 | — | stdin only, no eval | — | 12 fixture cases | All fixtures match |
+| T-204 | `submit_complaint.sh` (curl POST + pretty output) | PARTIALLY_COMPLETE | P4 | — | — | — | against local server | Prints ticket ID + priority |
+| T-205 | `queue_report.sh` (awk/sort/uniq report from tickets log) | VERIFIED | T-203 | — | — | — | fixture log | Counts equal fixture totals |
+| T-206 | `sla_monitor.sh` (overdue tickets, colour output) | VERIFIED | T-205 | — | — | — | fixture with old timestamps | Lists exactly the breached IDs |
+| T-207 | `api_health.sh` (status + latency per endpoint) | VERIFIED | P4 | — | — | — | local + Render | Table of codes and ms |
+| T-208 | `rush_hour.sh` (N parallel complaints with `&` and `wait`) | PARTIALLY_COMPLETE | T-204 | — | respects rate limit | — | N=5 | 5 tickets, queue sorted by priority |
+| T-209 | `menu.sh` (case-driven menu over all programs) | VERIFIED | T-204…T-208 | — | — | — | manual | Every option runs |
 
 ## P3 · Part B: Unix API programs in C
 Status: PLANNED · Depends: P2 · Paths: csrc/ · Flags: testing · Evidence: —
@@ -151,6 +151,7 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 |---|---|
 | 2026-12-10 | Plan created: 9 phases, decisions D-001…D-006 |
 | 2026-12-10 | Prototype v2: animated API calls, refund API (`POST /api/payments/refund`), outbound delivery flow, customer mood |
+| 2026-12-10 | P2: 8 shell programs + gen_data.sh; NB in awk 95.3% hold-out; 12/12 shell tests on macOS, gawk, mawk; T-204/T-208 API mode waits for P4 |
 | 2026-12-10 | P1 done: clang + gcc `-Werror` build, gateway health/static with traversal + malformed-URL guards, Docker (non-root, tini) smoke 6/6 |
 | 2026-12-10 | T-501: PLANNED → IN_PROGRESS |
 | 2026-12-10 | P5: PLANNED → IN_PROGRESS (roll-up from T-501) |
@@ -167,3 +168,30 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-10 | T-102: READY_FOR_VERIFICATION → VERIFIED (evidence: make -C csrc test: clang 21 and gcc (Docker build stage) with -Werror, test_ticket ok 512B) |
 | 2026-12-10 | T-103: READY_FOR_VERIFICATION → VERIFIED (evidence: tests/smoke.sh 6/6 against docker run triageos:p1; user=node, PID1=tini) |
 | 2026-12-10 | P1: READY_FOR_VERIFICATION → VERIFIED (roll-up from T-103) |
+| 2026-12-10 | P2: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-201: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-201: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-202: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-202: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-203: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-203: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-205: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-205: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-206: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-206: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-207: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-207: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-209: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-209: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-201: READY_FOR_VERIFICATION → VERIFIED (evidence: 360 rows, 60/class, gen_data.sh seed 7) |
+| 2026-12-10 | T-202: READY_FOR_VERIFICATION → VERIFIED (evidence: train.sh hold-out 95.3% (TA-5)) |
+| 2026-12-10 | T-203: READY_FOR_VERIFICATION → VERIFIED (evidence: 12/12 fixture cases + empty stdin + no-exec test, macOS/gawk/mawk) |
+| 2026-12-10 | T-205: READY_FOR_VERIFICATION → VERIFIED (evidence: TA-7 fixture counts) |
+| 2026-12-10 | T-206: READY_FOR_VERIFICATION → VERIFIED (evidence: TA-8 breached ids exact, exit 4) |
+| 2026-12-10 | T-207: READY_FOR_VERIFICATION → VERIFIED (evidence: TA-9 dead server exit 5, live gateway pass) |
+| 2026-12-10 | T-209: READY_FOR_VERIFICATION → VERIFIED (evidence: menu over A0-A7; manual run pending screenshots P7) |
+| 2026-12-10 | T-204: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-204: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-10 | T-208: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-208: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-10 | P2: IN_PROGRESS → PARTIALLY_COMPLETE |

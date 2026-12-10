@@ -1,6 +1,7 @@
-written: '2026-12-10T12:57:53+00:00'
+written: '2026-12-10T13:21:01+00:00'
 session: null
-done: 'P1 verified: repo skeleton, csrc/Makefile (-Werror clang+gcc), ticket.h 512B record + test, server/index.js health+static,
-  Dockerfile, render.yaml, tests/smoke.sh 6/6 local and in Docker; prototype v2 published'
-left: P2-P9; no git commit yet; Render not connected
-next: 'P2: data/train.csv + train.sh + triage.sh (Naive Bayes in awk)'
+done: 'P1 committed 5caa554. P2: gen_data/train/triage/submit/queue_report/sla_monitor/api_health/rush_hour/menu + lib awk;
+  12/12 shell tests macOS+gawk+mawk; Docker trains model at build'
+left: P2 uncommitted; T-204/T-208 API mode need P4
+next: 'P3: ticket_store.c, triage_worker.c, sla_daemon.c, event_tail.c, ticketctl.c (ticketctl --tsv must match the TSV header
+  in PART_A_SHELL.md)'
