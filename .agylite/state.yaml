@@ -14,9 +14,9 @@ verification:
   browser_verification: enabled
   simulator_recording_loop: disabled
   last: &id001
-    task: T-603
+    task: T-703
     result: VERIFIED
-    evidence: hero.json re-recorded from the live server (REPLAY_URL, 60 events, 44.7 s); offline replay e2e check passes
-    at: '2026-12-10T19:46:07+00:00'
+    evidence: 'docs/screens: 13 terminal + 13 website PNGs from real runs (make screens), index in docs/screens/README.md'
+    at: '2026-12-10T20:23:14+00:00'
   last_task: *id001
-updated: '2026-12-10T19:46:07+00:00'
+updated: '2026-12-10T20:23:14+00:00'

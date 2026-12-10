@@ -2,7 +2,7 @@
 // appears on the projector. Uses the shared `live` room unless the QR carried a private room.
 import { ApiError, api, roomFromUrl } from '../lib/api';
 import type { ScenarioInfo } from '../lib/types';
-import { $, $$, esc } from '../lib/util';
+import { $, $$, esc, reducedMotion } from '../lib/util';
 
 const FALLBACK = [
   ['Charged twice', 'I was charged twice for my order. ₹4,998 left my account for one item. Please refund the extra amount.'],
@@ -57,6 +57,7 @@ export function mountLive(root: HTMLElement) {
       msg.textContent = err instanceof ApiError && err.status === 429 ? 'Too many complaints from this phone. Try again in a minute.' : (err as Error).message;
     } finally {
       btn.disabled = false;
+      msg.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });   // the answer is below the fold on phones
     }
   });
 }

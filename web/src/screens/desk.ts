@@ -213,8 +213,9 @@ export function mountDesk(ctx: Ctx): Pane {
   on('ticket.created', (t) => { upsert(t, true); pane.caption(`${t.id} lands in the queue: ${t.priority} · ${t.team}`); ctx.focus('desk'); });
   on('ticket.updated', (t) => upsert(t, false));
   on('ticket.escalated', (e) => {
-    banner(`${e.id} escalated ${e.from} → ${e.to} · ${e.signal} from sla_daemon · Manager notified`);
-    pane.caption(`SLA breached: ${e.id} jumps ${e.from} → ${e.to}`);
+    const same = e.from === e.to;                 // P0 has nowhere to go: flagged, manager notified
+    banner(`${e.id} ${same ? `missed its ${e.to} deadline` : `escalated ${e.from} → ${e.to}`} · ${e.signal} from sla_daemon · Manager notified`);
+    pane.caption(same ? `SLA breached: ${e.id} is past due at ${e.to}` : `SLA breached: ${e.id} jumps ${e.from} → ${e.to}`);
     ctx.focus('desk');
     const card = q.querySelector<HTMLElement>(`.qi[data-id="${e.id}"]`);
     if (card && !RM) gsap.fromTo(card, { backgroundColor: 'rgba(255,59,48,.35)' }, { backgroundColor: 'rgba(255,59,48,0)', duration: 1.6 });

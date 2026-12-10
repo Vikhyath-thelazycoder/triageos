@@ -256,7 +256,7 @@ a{color:inherit}
 button.order{width:100%;text-align:left;background:#fff;cursor:pointer;color:var(--kink)}
 .kreply{display:flex;gap:6px}
 .kerr{margin-top:8px;min-height:1.2em}
-.paysheet{position:absolute;inset:0;z-index:5}
+.paysheet{position:absolute;inset:0;z-index:5;color:var(--kink)}
 .cursor .tag{white-space:nowrap}
 
 /* pipeline additions */

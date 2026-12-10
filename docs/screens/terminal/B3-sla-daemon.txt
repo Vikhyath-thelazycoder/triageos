@@ -1,0 +1,21 @@
+$ printf 'P0 2\nP1 2\nP2 2\nP3 2\nP4 2\n' > $DATA_DIR/sla.tsv   # 2-second SLAs for the demo
+$ printf 'the product is a bit slow to load, otherwise fine' | ./bin/triage_worker slademo > /dev/null
+$ rm $DATA_DIR/sla.tsv
+$ ./bin/ticketctl -r slademo list
+ID        PRI  SEVERITY  CATEGORY  TEAM           ROOM          DUE  STATUS   TEXT
+TKT-1002  P3   medium    product   Fulfilment     slademo        2s  open     the product is a bit slow to load, other
+$ ./bin/sla_daemon & DPID=$!
+$ cat $DATA_DIR/sla.fifo &
+$ sleep 3
+ESCALATE slademo TKT-1002 P3 P2
+$ ./bin/ticketctl -r slademo list
+ID        PRI  SEVERITY  CATEGORY  TEAM           ROOM          DUE  STATUS   TEXT
+TKT-1002  P2 ^ medium    product   Fulfilment     slademo      300s  open     the product is a bit slow to load, other
+$ kill -USR1 $DPID
+$ kill -TERM $DPID; wait $DPID; echo "sla_daemon exit status $?"
+sla_daemon exit status 0
+$ tail -n 4 $DATA_DIR/events.log
+1796933531	-	sla.start	0	started pid 65772, tick 1s
+1796933534	slademo	ticket.escalated	2	P3 -> P2 (SIGALRM)
+1796933534	-	sla.reload	0	reloaded P0=60 P1=120 P2=300 P3=900 P4=3600
+1796933534	-	sla.stop	0	SIGTERM, clean exit

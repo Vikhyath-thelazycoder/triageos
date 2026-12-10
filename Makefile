@@ -1,5 +1,5 @@
 # TriageOS: build and test everything.
-.PHONY: all model test test-web replay clean
+.PHONY: all model test test-web replay screens clean
 
 all:
 	$(MAKE) -C csrc
@@ -22,6 +22,12 @@ test-web: all
 # Re-record the offline replay (web/public/replay/hero.json) from a real hero run.
 replay: all
 	node web/scripts/record-replay.mjs
+
+# Report screenshots (T-703): real terminal sessions + website -> docs/screens/
+screens: all
+	cd web && npm run build
+	sh tests/screens/sessions.sh docs/screens/terminal
+	node tests/screens/render.mjs
 
 clean:
 	$(MAKE) -C csrc clean

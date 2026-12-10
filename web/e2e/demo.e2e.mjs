@@ -255,6 +255,24 @@ try {
     }
   });
 
+  await check('T-702 every route at 1440 / 720 / 390 px: renders, no sideways scroll, no console errors', async () => {
+    const routes = ['/', `/admin?room=${room}`, `/store?room=${room}`, `/stage?room=${room}`, `/pipeline?room=${room}`, `/desk?room=${room}`, `/live?room=${room}`, '/stage?replay=1'];
+    const bad = [];
+    for (const width of [1440, 720, 390]) {
+      const p = await browser.newPage({ viewport: { width, height: width > 500 ? 900 : 844 } });
+      watch(p, `w${width}`);
+      for (const r of routes) {
+        await p.goto(BASE + r);
+        await p.locator('main, .app').first().waitFor();
+        await p.waitForTimeout(700);
+        const w = await p.evaluate(() => document.documentElement.scrollWidth);
+        if (w > width) bad.push(`${r} at ${width}px is ${w}px wide`);
+      }
+      await p.close();
+    }
+    if (bad.length) throw new Error(bad.join('; '));
+  });
+
   await check('no uncaught errors in any page', async () => {
     if (errors.length) throw new Error(errors.slice(0, 3).join(' | '));
   });

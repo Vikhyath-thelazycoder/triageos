@@ -1,0 +1,11 @@
+$ sh shell/train.sh
+train: 296 documents for training, 64 held out
+hold-out accuracy by class:
+  delivery    11 / 11  100.0%
+  feedback     9 / 9   100.0%
+  payment      8 / 8   100.0%
+  product      9 / 12   75.0%
+  refund      11 / 11  100.0%
+  security    13 / 13  100.0%
+train: hold-out accuracy 95.3%
+train: model written to ~/triageos/shell/model/nb.tsv (474 word weights, 6 classes)

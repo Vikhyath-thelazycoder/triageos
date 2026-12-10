@@ -1,0 +1,17 @@
+$ sh shell/rush_hour.sh -u http://127.0.0.1:22745 -n 6
+rush hour: 6 complaints at once (API http://127.0.0.1:22745)
+  started job 1 (pid 65025)
+  started job 2 (pid 65027)
+  started job 3 (pid 65034)
+  started job 4 (pid 65045)
+  started job 5 (pid 65053)
+  started job 6 (pid 65067)
+all jobs finished (0 failed)
+
+queue order (highest priority first):
+  #2	ticket TKT-1003  priority P0  team Trust & Safety  category security  (201, 45 ms)
+  #1	ticket TKT-1002  priority P1  team Billing  category payment  (201, 44 ms)
+  #3	ticket TKT-1004  priority P2  team Logistics  category delivery  (201, 44 ms)
+  #5	ticket TKT-1006  priority P2  team Billing  category refund  (201, 77 ms)
+  #4	ticket TKT-1005  priority P3  team Fulfilment  category product  (201, 44 ms)
+  #6	ticket TKT-1007  priority P4  team Customer care  category feedback  (201, 76 ms)

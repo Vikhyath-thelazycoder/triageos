@@ -1,8 +1,8 @@
-written: '2026-12-10T19:50:12+00:00'
+written: '2026-12-10T20:23:28+00:00'
 session: null
-done: 'P6 deployed: https://triageos-kvpw.onrender.com live; two-laptop layout (/store full-page customer site, /admin API+Desk);
-  full hero run verified on the live site in two browsers; api_health 3/3; replay re-recorded from the live server; rate limits
-  now key on CF-Connecting-IP (measured Render/Cloudflare header chain).'
-left: 'Render auto-deploy appears off: commit with the rate-limit fix and receipt fix needs Manual Deploy. T-506 projector
-  check at 8 m. Team names/USNs in README and web/src/config.ts.'
-next: 'After deploy: verify 11th complaint -> 429 on the live URL. Then P7 verification and rehearsal.'
+done: 'P7: make test green on macOS + Debian; T-702 all-routes check in e2e (20/20); report screenshots via make screens (13
+  terminal + 13 web, docs/screens/); docs/REHEARSAL.md with timings measured (P0 breach 63 s, P1->P0 122 s after rush); fixed
+  UPI amount colour, audience confirmation scroll, P0 escalation caption.'
+left: T-704 two human rehearsals (one with Wi-Fi-off fallback) + T-506 projector check; deploy latest commit on Render (manual);
+  team names/USNs.
+next: P8 presentation (10 slides) once rehearsal feedback is in.

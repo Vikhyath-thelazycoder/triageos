@@ -1,0 +1,6 @@
+$ make test 2>&1 | grep -E "tests:|^# (pass|fail)|^ok   still"
+shell tests: 15 passed, 0 failed
+engine tests: 19 passed, 0 failed
+# pass 14
+# fail 0
+ok   still alive            200

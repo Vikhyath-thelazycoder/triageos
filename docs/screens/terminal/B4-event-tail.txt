@@ -1,0 +1,10 @@
+$ ./bin/event_tail $DATA_DIR/events.log & TPID=$!
+$ printf 'My parcel was due on Monday and it still has not arrived.' | ./bin/triage_worker tailroom > /dev/null
+$ ./bin/ticketctl -r tailroom reply 3
+TKT-1003 first reply recorded
+$ ./bin/ticketctl -r tailroom resolve 3
+TKT-1003 resolved
+1796933535	tailroom	ticket.created	3	P2 delivery Logistics 0.58
+1796933535	tailroom	ticket.reply	3	ticketctl
+1796933535	tailroom	ticket.resolve	3	ticketctl
+$ kill $TPID

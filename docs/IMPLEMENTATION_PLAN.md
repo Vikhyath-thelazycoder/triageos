@@ -118,15 +118,15 @@ Objective: Public URL on Render free tier. Steps: [DEPLOY_RENDER.md](DEPLOY_REND
 | T-603 | Record offline replay file from the live server | VERIFIED | T-601 | — | — | — | — | Replay matches live |
 
 ## P7 · Verification and rehearsal
-Status: PLANNED · Depends: P6 · Paths: tests/ · Flags: testing, browser · Evidence: —
+Status: IN_PROGRESS · Depends: P6 · Paths: tests/ · Flags: testing, browser · Evidence: —
 Objective: Evidence for every claim in the report and a clean 6-minute demo.
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-701 | `make test` (shell fixtures, C tests, API smoke) green | PLANNED | P6 | — | — | — | all | 0 failures |
-| T-702 | Browser check of all routes at 1440 / 720 / 390 px | PLANNED | P6 | — | — | — | browser | No console errors |
-| T-703 | Terminal + website screenshots for the report (named per section) | PLANNED | T-701 | — | — | — | — | `docs/screens/` complete |
-| T-704 | Two timed rehearsals, including Wi-Fi-off fallback | PLANNED | T-702 | media/demo | — | — | — | Under 7 min each |
+| T-701 | `make test` (shell fixtures, C tests, API smoke) green | VERIFIED | P6 | — | — | — | all | 0 failures |
+| T-702 | Browser check of all routes at 1440 / 720 / 390 px | VERIFIED | P6 | — | — | — | browser | No console errors |
+| T-703 | Terminal + website screenshots for the report (named per section) | VERIFIED | T-701 | — | — | — | — | `docs/screens/` complete |
+| T-704 | Two timed rehearsals, including Wi-Fi-off fallback | READY_FOR_VERIFICATION | T-702 | media/demo | — | — | — | Under 7 min each |
 
 ## P8 · Presentation (10 slides, SVIT)
 Status: PLANNED · Depends: P7 · Paths: deliverables/ · Flags: design · Evidence: —
@@ -283,3 +283,15 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-11 | T-603: IN_PROGRESS → READY_FOR_VERIFICATION |
 | 2026-12-11 | T-603: READY_FOR_VERIFICATION → VERIFIED (evidence: hero.json re-recorded from the live server (REPLAY_URL, 60 events, 44.7 s); offline replay e2e check passes) |
 | 2026-12-11 | P6: IN_PROGRESS → VERIFIED (roll-up from T-603) |
+| 2026-12-11 | T-701: PLANNED → IN_PROGRESS |
+| 2026-12-11 | P7: PLANNED → IN_PROGRESS (roll-up from T-701) |
+| 2026-12-11 | T-701: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-11 | T-701: READY_FOR_VERIFICATION → VERIFIED (evidence: make test exit 0 on macOS; Debian 12 (gcc 12.2, aarch64) container: shell 15/15, engine 19/19, API 14/14, smoke 6/6 (2026-12-11)) |
+| 2026-12-11 | T-702: PLANNED → IN_PROGRESS |
+| 2026-12-11 | T-702: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-11 | T-702: READY_FOR_VERIFICATION → VERIFIED (evidence: e2e check T-702: 8 routes x 1440/720/390 px, no sideways scroll, no console errors; suite 20/20) |
+| 2026-12-11 | T-703: PLANNED → IN_PROGRESS |
+| 2026-12-11 | T-703: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-11 | T-703: READY_FOR_VERIFICATION → VERIFIED (evidence: docs/screens: 13 terminal + 13 website PNGs from real runs (make screens), index in docs/screens/README.md) |
+| 2026-12-11 | T-704: PLANNED → IN_PROGRESS |
+| 2026-12-11 | T-704: IN_PROGRESS → READY_FOR_VERIFICATION |

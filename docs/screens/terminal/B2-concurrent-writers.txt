@@ -1,0 +1,2 @@
+$ ./bin/test_store
+ok: TB-1 100 concurrent writers -> 100 distinct whole records

@@ -1,0 +1,6 @@
+$ printf 'I was charged twice for order KV-20931. Rs 4,998 left my account for one pair of headphones.' | sh shell/triage.sh
+payment	high	P1	Billing	0.79	words: charged,twice,one; duplicate charge	payment=0.79,security=0.06,refund=0.06,product=0.05,delivery=0.04,feedback=0.01
+$ printf 'Someone hacked my account and placed an order I did not make. Please block it urgently!' | sh shell/triage.sh
+security	critical	P0	Trust & Safety	0.86	words: account,placed,someone; security risk; urgency words	security=0.86,delivery=0.04,payment=0.04,refund=0.04,product=0.01,feedback=0.01
+$ printf 'Love the app. It would be nice to have a gift wrap option at checkout.' | sh shell/triage.sh
+feedback	low	P4	Customer care	0.93	words: love,would,option	feedback=0.93,payment=0.03,delivery=0.01,product=0.01,security=0.01,refund=0.01

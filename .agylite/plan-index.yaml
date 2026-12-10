@@ -1,9 +1,9 @@
 schema_version: 1
 plan_path: docs/IMPLEMENTATION_PLAN.md
-plan_sha256: 4a37797949b9fb3ff50886fe476e18d0e34ef3ac07e7908b4d33c0783507a284
-plan_size: 25166
-plan_mtime_ns: 1796931967846808449
-built: '2026-12-10T19:46:07+00:00'
+plan_sha256: 79b71fddaa42a0d2c8a8d91ad30f6a706c8aea4cf02fd81210197f08874b4fe9
+plan_size: 26246
+plan_mtime_ns: 1796934194681693477
+built: '2026-12-10T20:23:14+00:00'
 current_phase: P5
 phases:
 - phase_id: P1
@@ -224,22 +224,23 @@ phases:
     end: 10572
 - phase_id: P7
   phase_name: Verification and rehearsal
-  status: PLANNED
+  status: IN_PROGRESS
   objective: Evidence for every claim in the report and a clean 6-minute demo.
-  active_tasks: []
+  active_tasks:
+  - T-704
   tasks:
   - id: T-701
     title: '`make test` (shell fixtures, C tests, API smoke) green'
-    status: PLANNED
+    status: VERIFIED
   - id: T-702
     title: Browser check of all routes at 1440 / 720 / 390 px
-    status: PLANNED
+    status: VERIFIED
   - id: T-703
     title: Terminal + website screenshots for the report (named per section)
-    status: PLANNED
+    status: VERIFIED
   - id: T-704
     title: Two timed rehearsals, including Wi-Fi-off fallback
-    status: PLANNED
+    status: READY_FOR_VERIFICATION
   dependencies:
   - P6
   affected_paths:
@@ -251,7 +252,7 @@ phases:
   evidence_pointer: null
   section:
     start: 10572
-    end: 11398
+    end: 11420
 - phase_id: P8
   phase_name: Presentation (10 slides, SVIT)
   status: PLANNED
@@ -271,8 +272,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11398
-    end: 11903
+    start: 11420
+    end: 11925
 - phase_id: P9
   phase_name: Report / case study (last)
   status: PLANNED
@@ -298,5 +299,5 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11903
-    end: 12665
+    start: 11925
+    end: 12687

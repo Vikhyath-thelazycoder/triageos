@@ -1,0 +1,22 @@
+$ sh shell/queue_report.sh
+Queue report  7 tickets, 7 open, 0 resolved
+
+Open by priority
+  P0                    1  14%
+  P1                    2  29%
+  P2                    2  29%
+  P3                    1  14%
+  P4                    1  14%
+
+Open by team
+  Fulfilment            1  
+  Trust & Safety        1  
+  Billing               3  
+  Customer care         1  
+  Logistics             1  
+
+Health
+  SLA breached          0  open, unanswered, past due
+  Escalated             0  by sla_daemon
+  Avg confidence     0.90  Naive Bayes
+  Oldest open           -  

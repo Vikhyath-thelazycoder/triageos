@@ -1,0 +1,9 @@
+$ sh shell/api_health.sh -u http://127.0.0.1:22745
+API health for http://127.0.0.1:22745
+
+       METHOD  PATH                               CODE   TIME
+  ✔  GET     /api/health                        200    0 ms
+  ✔  GET     /                                  200    0 ms
+  ✔  GET     /api/no-such-route                 404    0 ms
+
+all endpoints healthy

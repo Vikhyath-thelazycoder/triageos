@@ -1,0 +1,2 @@
+$ sh shell/submit_complaint.sh -u http://127.0.0.1:22745 -r reportroom -c 'Riya Sharma' -o KV-20931 'I was charged twice for order KV-20931. Rs 4,998 left my account for one pair of headphones.'
+ticket TKT-1001  priority P1  team Billing  category payment  (201, 36 ms)
