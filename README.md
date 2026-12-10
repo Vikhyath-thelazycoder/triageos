@@ -1,0 +1,53 @@
+# TriageOS: Complaint Prioritization API
+
+A live, end-to-end demo of a complaint prioritization API whose engine is written in **Unix shell** and **C system calls**.
+A simulated customer is charged twice at the fictional store **Kova**, files a complaint, and you watch the API classify it with a Naive Bayes model written in awk, fork a C worker, lock and write the ticket, and drop it into a priority queue, where you resolve it and the customer answers back.
+
+> Academic project: Unix System Programming (BCS515C), IA Component 2, Dept. of CSE (AI & ML), Sai Vidya Institute of Technology, 2026-27.
+
+## Screens
+
+| Route | What you see |
+|---|---|
+| `/store` | The customer, played by a ghost cursor |
+| `/pipeline` | The API call, step by step, with real system-call timings |
+| `/desk` | The support desk and director controls |
+| `/stage` | All three side by side, for a projector |
+| `/live` | Scan the QR and file your own complaint |
+
+## How it works
+
+```
+browser ─HTTP/SSE─► Node gateway ─execFile(stdin)─► triage_worker (C)
+                                                  ├─ pipe/fork/exec ─► triage.sh (awk Naive Bayes)
+                                                  └─ fcntl lock + lseek/write ─► tickets.dat
+sla_daemon (C) ─SIGALRM tick─► scans tickets ─FIFO─► gateway ─► "P1 → P0 escalated"
+```
+
+## Run locally (macOS or Linux)
+
+```sh
+make -C csrc test                        # C engine, warnings are errors
+PUBLIC_DIR=prototype node server/index.js # http://localhost:10000
+sh tests/smoke.sh                        # health, static, 404, traversal, bad URL
+
+# or the same image Render runs:
+docker build -t triageos . && docker run -p 10000:10000 triageos
+```
+
+## Docs
+
+Start with [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md). Specs: [PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Part A](docs/PART_A_SHELL.md) · [Part B](docs/PART_B_UNIX_API.md) · [API](docs/API_CONTRACT.md) · [Design](docs/DESIGN.md) · [Security](docs/SECURITY.md) · [Deploy](docs/DEPLOY_RENDER.md).
+
+## Team
+
+| Name | USN |
+|---|---|
+| — | 1VA24CI___ |
+| — | 1VA24CI___ |
+| — | 1VA24CI___ |
+| — | 1VA24CI___ |
+
+Guide: Mrs. Anitha M C, Assistant Professor, Dept. of CSE (AI & ML).
+
+MIT License. Kova, its products and its customers are fictional.

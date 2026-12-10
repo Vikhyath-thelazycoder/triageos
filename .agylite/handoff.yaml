@@ -1,0 +1,6 @@
+written: '2026-12-10T12:57:53+00:00'
+session: null
+done: 'P1 verified: repo skeleton, csrc/Makefile (-Werror clang+gcc), ticket.h 512B record + test, server/index.js health+static,
+  Dockerfile, render.yaml, tests/smoke.sh 6/6 local and in Docker; prototype v2 published'
+left: P2-P9; no git commit yet; Render not connected
+next: 'P2: data/train.csv + train.sh + triage.sh (Naive Bayes in awk)'

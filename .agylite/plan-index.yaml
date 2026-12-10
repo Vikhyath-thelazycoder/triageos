@@ -1,0 +1,301 @@
+schema_version: 1
+plan_path: docs/IMPLEMENTATION_PLAN.md
+plan_sha256: 746965c317312c389298ccfb1bb4d1be193e261efa628f83fd6dee0314cce97f
+plan_size: 14024
+plan_mtime_ns: 1796907481631188534
+built: '2026-12-10T12:58:01+00:00'
+current_phase: P5
+phases:
+- phase_id: P1
+  phase_name: Foundations
+  status: VERIFIED
+  objective: A repo that builds and runs one container locally on the Mac and on Linux.
+  active_tasks: []
+  tasks:
+  - id: T-101
+    title: Repo skeleton, README, LICENSE (MIT), .gitignore, `git init`
+    status: VERIFIED
+  - id: T-102
+    title: Makefile builds all C with `-Wall -Wextra -Werror` on macOS clang and Linux gcc
+    status: VERIFIED
+  - id: T-103
+    title: Dockerfile (multi-stage) + `docker run -p 8080` serves a health page
+    status: VERIFIED
+  dependencies: []
+  affected_paths:
+  - /
+  - server/
+  - csrc/Makefile
+  - Dockerfile
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: tests/smoke.sh 6/6 against docker run triageos:p1; user=node, PID1=tini
+  section:
+    start: 2465
+    end: 3416
+- phase_id: P2
+  phase_name: 'Part A: shell programs'
+  status: PLANNED
+  objective: 'Six POSIX `sh` programs plus a menu, portable across macOS and Debian. Spec: [PART_A_SHELL.md](PART_A_SHELL.md).'
+  active_tasks: []
+  tasks:
+  - id: T-201
+    title: '`data/train.csv`: ~300 labelled synthetic complaints, 6 categories'
+    status: PLANNED
+  - id: T-202
+    title: '`train.sh`: Naive Bayes word counts → `model/nb.tsv`'
+    status: PLANNED
+  - id: T-203
+    title: '`triage.sh`: stdin text → `category severity priority team confidence reasons`'
+    status: PLANNED
+  - id: T-204
+    title: '`submit_complaint.sh` (curl POST + pretty output)'
+    status: PLANNED
+  - id: T-205
+    title: '`queue_report.sh` (awk/sort/uniq report from tickets log)'
+    status: PLANNED
+  - id: T-206
+    title: '`sla_monitor.sh` (overdue tickets, colour output)'
+    status: PLANNED
+  - id: T-207
+    title: '`api_health.sh` (status + latency per endpoint)'
+    status: PLANNED
+  - id: T-208
+    title: '`rush_hour.sh` (N parallel complaints with `&` and `wait`)'
+    status: PLANNED
+  - id: T-209
+    title: '`menu.sh` (case-driven menu over all programs)'
+    status: PLANNED
+  dependencies:
+  - P1
+  affected_paths:
+  - shell/
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 3416
+    end: 5113
+- phase_id: P3
+  phase_name: 'Part B: Unix API programs in C'
+  status: PLANNED
+  objective: 'The C engine the gateway calls for every complaint. Spec: [PART_B_UNIX_API.md](PART_B_UNIX_API.md).'
+  active_tasks: []
+  tasks:
+  - id: T-301
+    title: '`ticket.h` fixed-size record + `ticket_store.c` (open/lseek/read/write, `fcntl` record locks)'
+    status: PLANNED
+  - id: T-302
+    title: '`triage_worker.c`: pipe + fork + dup2 + execl(`triage.sh`) + waitpid; emits JSON trace'
+    status: PLANNED
+  - id: T-303
+    title: '`sla_daemon.c`: setitimer/SIGALRM loop, SIGUSR1 reload, SIGTERM clean exit, writes to FIFO'
+    status: PLANNED
+  - id: T-304
+    title: '`event_tail.c`: stat + lseek follow of `events.log` (tail -f in C)'
+    status: PLANNED
+  - id: T-305
+    title: '`ticketctl.c`: CLI to list/show/resolve (used in report screenshots)'
+    status: PLANNED
+  dependencies:
+  - P2
+  affected_paths:
+  - csrc/
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 5113
+    end: 6327
+- phase_id: P4
+  phase_name: Gateway API (Node)
+  status: PLANNED
+  objective: 'REST + SSE over the C/shell engine, rooms for the shared link, scenario engine. Spec: [API_CONTRACT.md](API_CONTRACT.md).'
+  active_tasks: []
+  tasks:
+  - id: T-401
+    title: Express app, static web, `/api/health`
+    status: PLANNED
+  - id: T-402
+    title: '`POST /api/complaints` → `execFile(triage_worker)` with stdin; duplicate check by idempotency key'
+    status: PLANNED
+  - id: T-403
+    title: Replies, resolve, customer reply, rating endpoints
+    status: PLANNED
+  - id: T-404
+    title: SSE `/api/rooms/:room/stream` broadcasting trace, ticket and SLA events
+    status: PLANNED
+  - id: T-405
+    title: 'Scenario engine: timeline of customer steps per scenario, speed, pause, step, reset'
+    status: PLANNED
+  - id: T-406
+    title: 'Rooms: private room per visitor, shared `live` room, admin PIN for director controls'
+    status: PLANNED
+  dependencies:
+  - P3
+  affected_paths:
+  - server/
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 6327
+    end: 7683
+- phase_id: P5
+  phase_name: 'Frontend: the three screens'
+  status: IN_PROGRESS
+  objective: 'An award-quality interactive demo. Spec: [PRD.md](PRD.md) + [DESIGN.md](DESIGN.md). Prototype artifact approved
+    first.'
+  active_tasks:
+  - T-501
+  tasks:
+  - id: T-501
+    title: Design tokens, type, components, theme
+    status: READY_FOR_VERIFICATION
+  - id: T-502
+    title: Landing `/` with 3D triage core (Three.js) + Start demo + QR
+    status: PLANNED
+  - id: T-503
+    title: 'Customer screen `/store`: Kova store, ghost cursor engine, typing, bank SMS toast'
+    status: PLANNED
+  - id: T-504
+    title: 'API screen `/pipeline`: step rail, request/response JSON, syscall trace, live terminal'
+    status: PLANNED
+  - id: T-505
+    title: 'Desk screen `/desk`: queue sorted by priority, SLA rings, reply composer, director controls'
+    status: PLANNED
+  - id: T-506
+    title: 'Stage `/stage` (projector: 3 panes) + Audience `/live` (phone form)'
+    status: PLANNED
+  - id: T-507
+    title: Offline replay mode from a recorded real run (JSON)
+    status: PLANNED
+  - id: T-508
+    title: Reduced-motion, keyboard, mobile layouts
+    status: PLANNED
+  dependencies:
+  - P4 (can start on mocked SSE)
+  affected_paths:
+  - web/
+  security_flags: true
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 7683
+    end: 9370
+- phase_id: P6
+  phase_name: Deploy
+  status: PLANNED
+  objective: 'Public URL on Render free tier. Steps: [DEPLOY_RENDER.md](DEPLOY_RENDER.md).'
+  active_tasks: []
+  tasks:
+  - id: T-601
+    title: Push to GitHub, connect Render blueprint
+    status: PLANNED
+  - id: T-602
+    title: '`api_health.sh` against the public URL'
+    status: PLANNED
+  - id: T-603
+    title: Record offline replay file from the live server
+    status: PLANNED
+  dependencies:
+  - P5
+  affected_paths:
+  - Dockerfile
+  - render.yaml
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 9370
+    end: 10040
+- phase_id: P7
+  phase_name: Verification and rehearsal
+  status: PLANNED
+  objective: Evidence for every claim in the report and a clean 6-minute demo.
+  active_tasks: []
+  tasks:
+  - id: T-701
+    title: '`make test` (shell fixtures, C tests, API smoke) green'
+    status: PLANNED
+  - id: T-702
+    title: Browser check of all routes at 1440 / 720 / 390 px
+    status: PLANNED
+  - id: T-703
+    title: Terminal + website screenshots for the report (named per section)
+    status: PLANNED
+  - id: T-704
+    title: Two timed rehearsals, including Wi-Fi-off fallback
+    status: PLANNED
+  dependencies:
+  - P6
+  affected_paths:
+  - tests/
+  security_flags: false
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 10040
+    end: 10866
+- phase_id: P8
+  phase_name: Presentation (10 slides, SVIT)
+  status: PLANNED
+  objective: Deck per [PPT_PLAN.md](PPT_PLAN.md). Needs VTU + SVIT logos from the team.
+  active_tasks: []
+  tasks:
+  - id: T-801
+    title: Build the 10-slide `.pptx` with real screenshots and QR
+    status: PLANNED
+  dependencies:
+  - P7
+  affected_paths:
+  - deliverables/
+  security_flags: false
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 10866
+    end: 11371
+- phase_id: P9
+  phase_name: Report / case study (last)
+  status: PLANNED
+  objective: 'One report for all 4 members, college format, Word + PDF. Spec: [REPORT_CASE_STUDY.md](REPORT_CASE_STUDY.md).'
+  active_tasks: []
+  tasks:
+  - id: T-901
+    title: Front sheet + certificate (4 name/USN placeholders)
+    status: PLANNED
+  - id: T-902
+    title: Part A chapters 1–6, Part B chapters 1–6
+    status: PLANNED
+  - id: T-903
+    title: Export `.docx` and `.pdf`, page numbers + header/footer
+    status: PLANNED
+  dependencies:
+  - P7
+  affected_paths:
+  - deliverables/
+  security_flags: false
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 11371
+    end: 12133

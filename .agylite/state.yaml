@@ -1,0 +1,22 @@
+schema_version: 1
+project:
+  name: unix case stugy
+  project_id: dde583b753a09893
+  created: '2026-12-10T12:29:33+00:00'
+  stage: new
+stack: []
+plan:
+  path: docs/IMPLEMENTATION_PLAN.md
+  current_phase: P5
+answers: {}
+verification:
+  mode: tests-and-browser
+  browser_verification: enabled
+  simulator_recording_loop: disabled
+  last: &id001
+    task: T-103
+    result: VERIFIED
+    evidence: tests/smoke.sh 6/6 against docker run triageos:p1; user=node, PID1=tini
+    at: '2026-12-10T12:58:01+00:00'
+  last_task: *id001
+updated: '2026-12-10T12:58:01+00:00'

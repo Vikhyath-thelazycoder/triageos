@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: triageos
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_PIN
+        sync: false

@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriageOS demo</title>
+<meta name="claude:search" content="An interactive prototype of a complaint prioritization API demo with three live screens: a simulated shopper in a fictional store who gets charged twice, pays by UPI and files a complaint; an API pipeline that animates every call step by step with a 3D sorting core, including refunds and replies sent back to the customer; and a support desk queue where you reply, refund and resolve while the customer's mood turns happy. Like a support helpdesk simulator or ticket triage dashboard with a ghost cursor walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a live stage demo, confident and quiet, one machine at work
+   IDEA a sorting machine for problems: one packet travels store → pipeline → desk, and answers travel back
+   PICTURE the 3D triage core plus a step track that builds itself one call at a time
+   COLOUR graphite machine world (fixed), white Kova store inside it, signal red-orange, P0–P4 scale, mint for delivered
+   TYPE Geist + Geist Mono for calls and traces
+   LAYOUT laptop: three panes 30/40/30 under a slim bar; below 1100px one pane at a time with tabs that follow the action */
+:root{color-scheme:dark;--bg:#0e0f12;--pan:#15161a;--pan2:#1b1c21;--ln:#2a2b31;--ink:#f2f2ee;--mut:#a1a3aa;--acc:#ff4d2e;--ok:#5fe0a0;--p0:#ff3b30;--p1:#ff7a1a;--p2:#f5b700;--p3:#3d8bff;--p4:#8e9196;--k:#2f5bff;--kink:#111214}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono,pre,code{font-family:"Geist Mono",ui-monospace,monospace}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
+.top{display:flex;align-items:center;gap:16px;padding:10px max(16px,2vw);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.brand small{font-weight:400;color:var(--mut);font-size:14px}
+.note{color:var(--mut);font-size:13px;margin-left:auto}
+.btn{border:1px solid var(--ln);background:var(--pan2);border-radius:10px;padding:9px 14px;min-height:40px;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#44464e}
+.btn:focus-visible,.kv button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover{background:#ff6446}
+.tabs{display:none;gap:6px;padding:8px 16px;border-bottom:1px solid var(--ln);align-items:center}
+.tabs button{flex:1;border:1px solid var(--ln);background:none;border-radius:999px;padding:8px;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.tabs label{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,30fr) minmax(0,40fr) minmax(0,30fr);gap:12px;padding:12px;min-height:0}
+.pane{background:var(--pan);border:1px solid var(--ln);border-radius:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cap{padding:12px 16px 10px;border-bottom:1px solid var(--ln);display:flex;gap:12px;align-items:center}
+.cap>div{flex:1}
+.cap b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.cap span{display:block;font-size:17px;font-weight:600;line-height:1.3;min-height:1.3em}
+.mood{display:flex;align-items:center;gap:8px;flex:none;border:1px solid var(--ln);border-radius:999px;padding:4px 10px 4px 4px;background:var(--pan2)}
+.mood svg{width:30px;height:30px;display:block}
+.mood em{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
+/* customer window */
+.win{flex:1;display:flex;flex-direction:column;margin:12px;border-radius:12px;overflow:hidden;background:#fff;min-height:0}
+.wbar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#eceef2;color:#555;font-size:12px}
+.wbar i{width:10px;height:10px;border-radius:50%;background:#d0d3d9}
+.wbar .url{flex:1;text-align:center;background:#fff;border-radius:6px;padding:3px 8px;margin-left:8px;color:#333}
+.vp{position:relative;flex:1;min-height:0;overflow:hidden}
+.kv{position:absolute;inset:0;overflow:auto;color:var(--kink);background:#fff;font-size:14px;scrollbar-width:thin}
+.kv button{border:0;border-radius:10px;cursor:pointer}
+.kh{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid #eef0f3;position:sticky;top:0;background:#fff;z-index:2}
+.kh .lg{font-weight:700;font-size:20px;letter-spacing:-.03em;color:var(--kink)}
+.kh .lg em{color:var(--k);font-style:normal}
+.kh .sp{flex:1}
+.kh button{background:none;padding:6px 8px;font-size:13px;color:#333;position:relative}
+.kh .cart{background:#f1f3f7;border-radius:999px;padding:6px 10px}
+.kh .bdg{position:absolute;top:0;right:0;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.kb{padding:14px}
+.hero{background:var(--k);color:#fff;border-radius:14px;padding:16px;display:grid;grid-template-columns:1fr 110px;align-items:center;gap:8px;margin-bottom:14px;overflow:hidden}
+.hero h3{margin:0;font-size:20px;line-height:1.1;letter-spacing:-.02em}
+.hero p{margin:4px 0 0;opacity:.85;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pc{background:#f6f7f9;border-radius:12px;padding:8px;text-align:left;width:100%;display:block;transition:transform .2s,box-shadow .2s}
+.pc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(17,18,20,.08)}
+.pc svg{width:100%;height:auto;display:block;border-radius:8px}
+.pc b{display:block;font-size:13px;margin-top:6px;font-weight:600}
+.pc span{font-size:13px;color:#555}
+.pc s{color:#9a9ca3;font-size:12px;margin-left:4px}
+.kbtn{background:var(--k);color:#fff;padding:12px 14px;font-weight:600;width:100%;min-height:44px;font-size:15px}
+.kbtn.ghost{background:#f1f3f7;color:var(--kink)}
+.krow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.krow span:last-child{white-space:nowrap}
+.ktitle{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:4px 0 10px;line-height:1.15}
+.kmut{color:#5d6068;font-size:13px}
+.sw{display:flex;gap:8px;margin:10px 0}
+.sw i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6d9df}
+.sw i.on{box-shadow:0 0 0 2px var(--kink)}
+.upi{display:flex;gap:10px;align-items:center;border:2px solid var(--k);border-radius:12px;padding:12px;margin:12px 0}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.18);padding:18px 18px 26px;text-align:center;z-index:5}
+.shade{position:absolute;inset:0;background:rgba(17,18,20,.35);z-index:4}
+.pin{display:flex;gap:14px;justify-content:center;margin:14px 0}
+.pin i{width:14px;height:14px;border-radius:50%;border:2px solid var(--kink)}
+.pin i.on{background:var(--kink)}
+.okc{width:76px;height:76px;display:block;margin:22px auto 8px}
+.order{border:1px solid #e6e8ec;border-radius:12px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center}
+.order svg{width:64px;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{background:#f1f3f7;padding:8px 10px;font-size:13px;color:var(--kink)}
+.chips button.on{background:var(--kink);color:#fff}
+.kv textarea,.kv input{width:100%;font:16px/1.4 Geist,sans-serif;border:1px solid #d6d9df;border-radius:10px;padding:10px;resize:none;color:var(--kink);background:#fff}
+.msgs{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.msg{max-width:86%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4}
+.msg.me{align-self:flex-end;background:var(--k);color:#fff;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:#f1f3f7;border-bottom-left-radius:4px}
+.msg.sys{align-self:center;background:none;color:#5d6068;font-size:12px;text-align:center}
+.msg.rcpt{background:#e9f9f0;border:1px solid #bfeccf}
+.msg.rcpt strong{display:block;font-size:20px;letter-spacing:-.02em;color:#0d7a3e}
+.msg small{display:block;opacity:.7;font-size:12px}
+.typing{display:inline-flex;gap:4px;padding:12px 14px!important}
+.typing i{width:6px;height:6px;border-radius:50%;background:#8e9196;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.stars{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.stars button{background:none;font-size:28px;color:#c9ccd3;padding:2px 4px}
+.stars button.on{color:#f5b700}
+.tstat{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:#eef2ff;color:var(--k)}
+.tstat.done{background:#e9f9f0;color:#0d7a3e}
+.cursor{position:absolute;left:0;top:0;z-index:20;pointer-events:none;opacity:0;will-change:transform}
+.cursor .tag{position:absolute;left:16px;top:20px;background:var(--kink);color:#fff;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.rip{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--k);pointer-events:none;z-index:19}
+.sms{position:absolute;left:10px;right:10px;top:10px;z-index:15;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.sm{background:rgba(17,18,20,.94);color:#fff;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sm b{display:block;font-size:12px;color:#9fb4ff}
+.sm.cr b{color:var(--ok)}
+.sm.kova{background:#fff;color:var(--kink);border:1px solid #e6e8ec}
+.sm.kova b{color:var(--k)}
+/* pipeline */
+.core{position:relative;height:clamp(140px,23vh,230px);border-bottom:1px solid var(--ln);background:radial-gradient(120% 90% at 50% 20%,#1d1f26,#121317)}
+.core canvas{position:absolute;inset:0;width:100%;height:100%}
+.call{position:absolute;left:14px;top:12px;font-size:13px;background:rgba(14,15,18,.8);border:1px solid var(--ln);border-radius:8px;padding:4px 9px;max-width:calc(100% - 28px);overflow-wrap:anywhere}
+.call em{font-style:normal;color:var(--acc);font-weight:600;margin-right:6px}
+.legend{position:absolute;right:12px;bottom:10px;display:flex;gap:10px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.flow{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--ln)}
+.fn{font-size:13px;font-weight:600;border:1px solid var(--ln);border-radius:999px;padding:4px 11px;color:var(--mut);white-space:nowrap;transition:all .25s}
+.fn.lit{color:var(--ink);border-color:var(--acc);background:#2a1712}
+.fn.got{color:#0e0f12;border-color:var(--ok);background:var(--ok)}
+.ft{position:relative;height:2px;background:var(--ln);border-radius:2px}
+.ft i{position:absolute;top:-4px;left:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--acc);opacity:0;box-shadow:0 0 12px var(--acc)}
+.pbody{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0}
+.steps{position:relative;list-style:none;margin:0;padding:10px 10px 16px;overflow:auto;border-right:1px solid var(--ln)}
+.st{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding:6px 8px;border-radius:10px;margin-top:8px}
+.st:first-child{margin-top:0}
+.st:not(:first-child)::before{content:"";position:absolute;left:19px;top:-12px;height:16px;width:2px;background:var(--acc);transform-origin:top;transform:scaleY(var(--l,1))}
+.st.cur{background:var(--pan2);box-shadow:inset 0 0 0 1px #3a2a25}
+.st.done{opacity:.7}
+.st .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font-size:11px;color:var(--ink);background:var(--pan)}
+.st.cur .dot{border-right-color:transparent;animation:spin .8s linear infinite}
+.st.done .dot{background:var(--acc);border-color:var(--acc);color:#fff;animation:none}
+.st.dl .dot{background:var(--ok);border-color:var(--ok);color:#0e0f12}
+.st.dl b{color:var(--ok)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.st b{display:block;font-size:14px;font-weight:600;line-height:1.25}
+.st code{display:block;font-size:12px;color:var(--mut);overflow-wrap:anywhere;min-height:1.2em}
+.st .us{font-size:12px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.idle{color:var(--mut);font-size:14px;padding:18px 8px}
+.side{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.box{border:1px solid var(--ln);border-radius:10px;padding:10px;background:var(--pan2)}
+.box[hidden]{display:none}
+.box h4{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--mut)}
+.box pre{margin:0;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:#d9dbe0}
+.box.dlv{border-color:#2f6b4d;background:#13241c}
+.box.dlv h4{color:var(--ok)}
+.verdict{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:600;color:#111;white-space:nowrap}
+.tagx{border:1px solid var(--ln);border-radius:999px;padding:3px 9px;font-size:13px;white-space:nowrap}
+.bars{display:grid;gap:5px;margin-top:6px}
+.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 38px;gap:6px;align-items:center;font-size:12px}
+.bar div{height:8px;border-radius:4px;background:#26272d;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--acc);width:0}
+.bar span:last-child{text-align:right;color:var(--mut)}
+.reasons{font-size:12px;color:var(--mut);margin-top:6px}
+.term{height:clamp(84px,14vh,130px);overflow:auto;border-top:1px solid var(--ln);background:#0a0b0d;padding:8px 12px;font:12px/1.5 "Geist Mono",monospace;color:#b9bcc4}
+.term div{white-space:pre-wrap;overflow-wrap:anywhere}
+.term .c{color:#7ee2a8}.term .w{color:var(--p1)}.term .s{color:var(--mut)}
+/* desk */
+.dir{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--ln);align-items:center}
+.dir select{background:var(--pan2);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:8px;min-height:40px;font:14px Geist,sans-serif;max-width:100%}
+.dir .btn{padding:8px 10px;font-size:14px}
+.dir .seg{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.dir .seg button{background:none;border:0;padding:8px 9px;min-height:38px;font-size:13px;color:var(--mut)}
+.dir .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.dir label{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.met{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ln)}
+.met div{padding:8px 12px;border-right:1px solid var(--ln)}
+.met div:last-child{border:0}
+.met b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.met span{font-size:12px;color:var(--mut)}
+.dbody{flex:1;display:grid;grid-template-rows:minmax(120px,40%) minmax(0,1fr);min-height:0}
+.queue{overflow:auto;padding:6px;border-bottom:1px solid var(--ln);position:relative}
+.qi{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:10px;border:1px solid transparent;width:100%;text-align:left;background:none;margin-bottom:4px}
+.qi:hover{background:var(--pan2)}
+.qi.sel{border-color:#3a3c44;background:var(--pan2)}
+.qi.res{opacity:.5}
+.qi b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi small{color:var(--mut);font-size:12px}
+.ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;position:relative}
+.ring::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--pan)}
+.ring span{position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.unread{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block;margin-left:6px}
+.thread{display:flex;flex-direction:column;min-height:0}
+.th{padding:10px 12px;border-bottom:1px solid var(--ln);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.th b{font-size:15px}
+.tm{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.dm{max-width:88%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.4;background:var(--pan2);align-self:flex-start}
+.dm.ag{align-self:flex-end;background:#2b1a16;border:1px solid #4a2a22}
+.dm.rf{align-self:flex-end;background:#13241c;border:1px solid #2f6b4d}
+.dm.sy{align-self:center;background:none;color:var(--mut);font-size:12px;text-align:center}
+.dm small{display:block;font-size:12px;color:var(--mut)}
+.dm .typing i{background:#a1a3aa}
+.comp{border-top:1px solid var(--ln);padding:8px 10px;display:grid;gap:6px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{border:1px dashed #4a4c55;background:none;border-radius:999px;padding:6px 10px;font-size:13px;min-height:36px;text-align:left}
+.sugg button.act{border-style:solid;border-color:#2f6b4d;color:var(--ok)}
+.sugg button.hint{border-style:solid;border-color:var(--acc);color:#ffb3a3;box-shadow:0 0 0 3px rgba(255,77,46,.15)}
+.crow{display:flex;gap:6px}
+.crow input{flex:1;background:var(--bg);border:1px solid var(--ln);border-radius:10px;color:var(--ink);padding:9px 10px;font:16px Geist,sans-serif;min-height:42px}
+.empty{color:var(--mut);font-size:14px;padding:16px;text-align:center}
+.banner{position:fixed;left:16px;right:16px;margin:auto;width:fit-content;top:70px;background:var(--p0);color:#fff;font-weight:600;padding:10px 16px;border-radius:12px;z-index:50;opacity:0;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center}
+@media(max-width:1100px){
+ .tabs{display:flex}
+ .stage{grid-template-columns:minmax(0,1fr)}
+ .pane{display:none}
+ .pane.show{display:flex}
+ .note{display:none}
+}
+@media(max-width:600px){
+ .pbody{grid-template-columns:minmax(0,1fr);overflow:auto}
+ .steps{border-right:0;border-bottom:1px solid var(--ln);overflow:visible}
+ .side{overflow:visible}
+ .met{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .met div:nth-child(2){border-right:0}
+ .brand small,.legend,.mood em{display:none}
+ .cap span{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 23 13 13 24 3 13Z" fill="none" stroke="#ff4d2e" stroke-width="2"/><path d="M13 2v22M3 13h20" stroke="#ff4d2e" stroke-width="1" opacity=".5"/></svg>TriageOS <small>Complaint Prioritization API</small></div>
+  <button class="btn pri" id="startBtn">Start customer demo</button>
+  <span class="note">Prototype: runs in your browser with sample data. The real build calls the C and shell engine on Render.</span>
+ </header>
+ <nav class="tabs" role="tablist" aria-label="Screens">
+  <button role="tab" data-tab="store" aria-selected="true">Customer</button>
+  <button role="tab" data-tab="pipeline" aria-selected="false">API</button>
+  <button role="tab" data-tab="desk" aria-selected="false">Desk</button>
+  <label><input type="checkbox" id="follow" checked> Follow</label>
+ </nav>
+ <main class="stage">
+  <section class="pane show" id="p-store" aria-label="Customer screen">
+   <div class="cap"><div><b>1 · Customer</b><span id="capStore">Kova store. Press Start, or shop and complain yourself.</span></div><div class="mood" id="mood" aria-live="polite"></div></div>
+   <div class="win">
+    <div class="wbar"><i></i><i></i><i></i><span class="url">kova.store</span></div>
+    <div class="vp" id="vp">
+     <div class="kv" id="kv"></div>
+     <div class="sms" id="sms"></div>
+     <div class="cursor" id="cur"><svg width="22" height="26" viewBox="0 0 22 26"><path d="M2 2l17 10.5-7.2 1.6L8 22 2 2Z" fill="#111214" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="tag">Riya</span></div>
+    </div>
+   </div>
+  </section>
+  <section class="pane" id="p-pipeline" aria-label="API screen">
+   <div class="cap"><div><b>2 · API</b><span id="capApi">Waiting for a request</span></div></div>
+   <div class="core"><canvas id="gl" aria-label="3D triage core: a prism that reads each complaint and drops it into a priority rail"></canvas><div class="call mono" id="call"><em>IDLE</em>no request yet</div><div class="legend" id="legend"></div></div>
+   <div class="flow" aria-label="Direction of the current call"><span class="fn" id="fn0">Customer</span><span class="ft"><i id="fd0"></i></span><span class="fn" id="fn1">API</span><span class="ft"><i id="fd1"></i></span><span class="fn" id="fn2">Desk</span></div>
+   <div class="pbody">
+    <ol class="steps" id="steps"><li class="idle">Steps appear here one by one when a call arrives.</li></ol>
+    <div class="side">
+     <div class="box" id="bxReq" hidden><h4 id="reqT">Request</h4><pre id="req"></pre></div>
+     <div class="box" id="bxDec" hidden><h4>Decision</h4><div id="verdict" class="verdict"></div><div class="bars" id="bars"></div><div class="reasons" id="reasons"></div></div>
+     <div class="box" id="bxRes" hidden><h4 id="resT">Response</h4><pre id="res"></pre></div>
+    </div>
+   </div>
+   <div class="term" id="term" aria-live="off"></div>
+  </section>
+  <section class="pane" id="p-desk" aria-label="Desk screen">
+   <div class="cap"><div><b>3 · Desk</b><span id="capDesk">Queue sorted by priority, then time left</span></div></div>
+   <div class="dir">
+    <select id="scen" aria-label="Scenario"></select>
+    <button class="btn" id="playBtn">Pause</button>
+    <div class="seg" id="speed" aria-label="Speed"><button data-s="0.5">½×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+    <button class="btn" id="rushBtn">Rush hour</button>
+    <button class="btn" id="breachBtn" title="Make the selected ticket's SLA run out in 5 seconds">Breach SLA</button>
+    <button class="btn" id="resetBtn">Reset</button>
+    <label><input type="checkbox" id="auto"> Auto agent</label>
+   </div>
+   <div class="met"><div><b id="mOpen">0</b><span>Open</span></div><div><b id="mFr">—</b><span>Median first reply</span></div><div><b id="mSla">—</b><span>SLA met</span></div><div><b id="mCsat">—</b><span>CSAT</span></div></div>
+   <div class="dbody">
+    <div class="queue" id="queue"></div>
+    <div class="thread" id="thread"></div>
+   </div>
+  </section>
+ </main>
+</div>
+<div class="banner" id="banner"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PC={P0:'#ff3b30',P1:'#ff7a1a',P2:'#f5b700',P3:'#3d8bff',P4:'#8e9196'};
+const SLA={P0:60,P1:120,P2:300,P3:900,P4:3600};
+const PRIS=['P0','P1','P2','P3','P4'];
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const safe=p=>{if(p&&p.catch)p.catch(()=>{})};
+
+/* ---------- Kova catalogue (drawn products) ---------- */
+const art={
+ head:'<path d="M34 52a26 26 0 0 1 52 0" fill="none" stroke="#1d1f24" stroke-width="7" stroke-linecap="round"/><rect x="25" y="46" width="17" height="27" rx="8" fill="#2f5bff"/><rect x="78" y="46" width="17" height="27" rx="8" fill="#2f5bff"/><rect x="29" y="50" width="6" height="19" rx="3" fill="#7d98ff"/><rect x="82" y="50" width="6" height="19" rx="3" fill="#7d98ff"/>',
+ watch:'<rect x="51" y="10" width="18" height="70" rx="6" fill="#1d1f24"/><circle cx="60" cy="45" r="20" fill="#e9ecf2" stroke="#1d1f24" stroke-width="5"/><path d="M60 45V33M60 45l8 5" stroke="#ff4d2e" stroke-width="3" stroke-linecap="round"/>',
+ spk:'<rect x="38" y="14" width="44" height="64" rx="12" fill="#1d1f24"/><circle cx="60" cy="56" r="13" fill="#3a3d45"/><circle cx="60" cy="56" r="6" fill="#16181c"/><circle cx="60" cy="30" r="6" fill="#3a3d45"/>',
+ case:'<rect x="42" y="10" width="36" height="70" rx="9" fill="#5b8cff"/><rect x="47" y="16" width="14" height="14" rx="4" fill="#2e4fae"/><circle cx="51" cy="20" r="2.4" fill="#0f1a3a"/><circle cx="57" cy="26" r="2.4" fill="#0f1a3a"/>',
+ bag:'<path d="M46 26c0-12 28-12 28 0" fill="none" stroke="#7a5b2e" stroke-width="5"/><rect x="34" y="24" width="52" height="56" rx="14" fill="#c98b3b"/><rect x="42" y="50" width="36" height="22" rx="7" fill="#a86f27"/><rect x="56" y="46" width="8" height="8" rx="2" fill="#7a5b2e"/>',
+ lamp:'<rect x="40" y="74" width="40" height="7" rx="3.5" fill="#1d1f24"/><path d="M60 74 52 44l20-16" fill="none" stroke="#1d1f24" stroke-width="4" stroke-linecap="round"/><path d="M62 22l24 4-8 18z" fill="#f5b700"/><path d="M78 44l6 6" stroke="#ffd96a" stroke-width="3" stroke-linecap="round"/>'
+};
+const tint={head:'#e8edff',watch:'#f1f1ee',spk:'#eef0f3',case:'#e9f0ff',bag:'#f8efe2',lamp:'#fff6db'};
+const svg=k=>`<svg viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" fill="${tint[k]}"/><ellipse cx="60" cy="84" rx="30" ry="4" fill="#000" opacity=".08"/>${art[k]}</svg>`;
+const PRODUCTS=[
+ {id:'aero',k:'head',n:'Aero ANC headphones',p:2499,was:3299,sw:['#2f5bff','#111214','#e7e2d8']},{id:'pulse',k:'watch',n:'Pulse smartwatch',p:3999,sw:['#111214','#c9ccd3']},
+ {id:'cube',k:'spk',n:'Cube mini speaker',p:1799,was:2199,sw:['#111214','#ff4d2e']},{id:'shell',k:'case',n:'Shell phone case',p:499,sw:['#5b8cff','#111214']},
+ {id:'trail',k:'bag',n:'Trail day backpack',p:1899,sw:['#c98b3b','#2e3a2f']},{id:'arc',k:'lamp',n:'Arc desk lamp',p:1299,sw:['#f5b700','#111214']}];
+const prodOf=id=>PRODUCTS.find(x=>x.id===id);
+
+/* ---------- Scenarios ---------- */
+const SCEN=[
+ {id:'S1',name:'Double charge (hero)',prod:'aero',hero:true,cat:'Payment issue',text:'I was charged twice for order KV-20931. ₹4,998 left my account for one pair of headphones. Please refund the extra amount.',f1:'Okay, please do. That is a lot of money for me.',f2:'Got the refund SMS! Thank you so much, that was really quick.'},
+ {id:'S2',name:'Account hacked',prod:'pulse',cat:'Account',text:'Someone changed my password and placed an order I did not make. I got an OTP I never asked for.',f1:'Okay, I have reset the password. Is the order cancelled?',f2:'Phew. Thank you so much!'},
+ {id:'S3',name:'Late delivery',prod:'cube',cat:'Delivery',text:'My order was supposed to arrive Monday. It is Thursday and it is still not delivered, tracking has not moved.',f1:'Can you share the new date?',f2:'Great, thank you!'},
+ {id:'S4',name:'Wrong item',prod:'shell',cat:'Wrong item',text:'I ordered the blue case but received a black one instead. The box was also damaged.',f1:'When will the pickup happen?',f2:'Perfect, thank you!'},
+ {id:'S5',name:'Refund pending',prod:'trail',cat:'Refund',text:'I returned the backpack 10 days ago and the refund is still not credited to my account.',f1:'Please check, it has been 10 days.',f2:'Refund received. Thank you so much!'},
+ {id:'S6',name:'Feedback',prod:'arc',cat:'Feedback',text:'Would love a gift-wrap option at checkout for festivals.',f1:'Nice, thanks for listening!',f2:'Thank you!'}];
+const NAMES=['Riya Sharma','Arjun Rao','Meera Iyer','Kabir Khan','Sneha Patil','Dev Menon','Ananya Gowda'];
+
+/* ---------- Classifier (mirrors triage.sh: NB-style scores + rules + matrix) ---------- */
+const CATS={
+ security:{t:'Trust & Safety',w:['hack','password','unauthori','otp','fraud','someone','login','did not make']},
+ payment:{t:'Billing',w:['charged','twice','double','debited','payment','upi','card','deducted','transaction']},
+ refund:{t:'Billing',w:['refund','returned','return','credited','money back','reversal']},
+ delivery:{t:'Logistics',w:['deliver','late','delayed','arrive','courier','tracking','shipping','still not']},
+ product:{t:'Fulfilment',w:['wrong','damaged','broken','defective','instead','missing','colour','size']},
+ feedback:{t:'Customer care',w:['love','suggest','option','feature','great','gift','would be nice']}};
+const MATRIX={security:['P0','P0','P1','P2'],payment:['P0','P1','P2','P3'],refund:['P1','P2','P2','P3'],delivery:['P1','P2','P2','P3'],product:['P1','P2','P3','P4'],feedback:['P2','P3','P4','P4']};
+const SEV=['critical','high','medium','low'];
+function classify(text){
+ const t=text.toLowerCase(), hits={}, raw={};
+ for(const c in CATS){hits[c]=CATS[c].w.filter(w=>t.includes(w));raw[c]=-1.8+hits[c].length*2.2}
+ const mx=Math.max(...Object.values(raw)); let sum=0; const sc={};
+ for(const c in raw){sc[c]=Math.exp(raw[c]-mx);sum+=sc[c]}
+ for(const c in sc)sc[c]/=sum;
+ const cat=Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0];
+ const reasons=hits[cat].map(w=>`"${w}"`); let sev=2;
+ const amt=(t.match(/₹\s?([\d,]+)/)||[])[1]; const amount=amt?+amt.replace(/,/g,''):0;
+ if(/hack|unauthori|fraud|did not make/.test(t)){sev=0;reasons.push('security keyword')}
+ else if(/twice|double/.test(t)||amount>=2000){sev=1;if(amount>=2000)reasons.push('amount ≥ ₹2,000');if(/twice|double/.test(t))reasons.push('duplicate charge')}
+ const days=(t.match(/(\d+)\s*days?/)||[])[1]; if(days&&+days>=7){sev=Math.min(sev,1);reasons.push(`waiting ${days} days`)}
+ if(/urgent|immediately|asap|!!/.test(t)){sev=Math.max(0,sev-1);reasons.push('urgency words')}
+ if(cat==='feedback')sev=3;
+ return {category:cat,severity:SEV[sev],priority:MATRIX[cat][sev],team:CATS[cat].t,confidence:sc[cat],scores:sc,reasons};
+}
+
+/* ---------- Simulation clock, waits, speed ---------- */
+let speed=1, paused=false, simNow=0, epoch=0;
+gsap.ticker.add((t,dt)=>{if(!paused)simNow+=dt/1000*speed;tickSla()});
+const wait=ms=>{const e=epoch;return new Promise((res,rej)=>gsap.delayedCall(ms/1000,()=>e===epoch?res():rej('reset')))};
+const tween=(el,v)=>new Promise(r=>gsap.to(el,{...v,onComplete:r}));
+const setSpeed=s=>{speed=s;gsap.globalTimeline.timeScale(s);$$('#speed button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===s))};
+
+/* ---------- Mood ---------- */
+const MOODS={
+ happy:{c:'#5fe0a0',m:'M10 19q6 5 12 0',l:'Happy'},excited:{c:'#5fe0a0',m:'M9 18q7 8 14 0z',l:'Excited',f:1},
+ angry:{c:'#ff3b30',m:'M10 22q6-5 12 0',l:'Angry',b:1},upset:{c:'#ff7a1a',m:'M10 22q6-4 12 0',l:'Upset'},
+ anxious:{c:'#f5b700',m:'M10 21h12',l:'Waiting'},hopeful:{c:'#3d8bff',m:'M10 20q6 3 12 0',l:'Hopeful'},
+ relieved:{c:'#5fe0a0',m:'M10 19q6 5 12 0',l:'Relieved'},delighted:{c:'#5fe0a0',m:'M9 18q7 8 14 0z',l:'Delighted',f:1}};
+let moodNow='';
+function mood(k){
+ if(k===moodNow)return; moodNow=k; const m=MOODS[k];
+ $('#mood').innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="${m.c}"/><circle cx="11.5" cy="13" r="1.8" fill="#111214"/><circle cx="20.5" cy="13" r="1.8" fill="#111214"/>${m.b?'<path d="M8 9l6 2M24 9l-6 2" stroke="#111214" stroke-width="1.8" stroke-linecap="round"/>':''}<path d="${m.m}" fill="${m.f?'#111214':'none'}" stroke="#111214" stroke-width="1.8" stroke-linecap="round"/></svg><em>${esc(activeCustomer.split(' ')[0])}: ${m.l}</em>`;
+ if(!RM)gsap.fromTo('#mood svg',{scale:.4,rotate:-20},{scale:1,rotate:0,duration:.6,ease:'back.out(2.2)'});
+}
+
+/* ---------- Kova views ---------- */
+const kv=$('#kv'); let cart=null, orderNo=20931, kState={view:'home'}, payP=null, seen={};
+const orders=[];
+const header=()=>{const un=T.some(t=>t.kUnread);return `<div class="kh"><span class="lg">kova<em>.</em></span><span class="sp"></span><button data-go="home">Shop</button><button data-go="orders" id="kOrders">Orders${un?'<span class="bdg"></span>':''}</button><button class="cart" data-go="cart">Cart ${cart?1:0}</button></div>`};
+function view(v,arg){
+ kState={view:v,arg}; let b='';
+ if(v==='home')b=`<div class="hero"><div><h3>Winter sound week</h3><p>Up to 30% off headphones and speakers</p></div>${svg('head')}</div><div class="grid">${PRODUCTS.map(p=>`<button class="pc" data-go="prod" data-id="${p.id}" id="pc-${p.id}">${svg(p.k)}<b>${esc(p.n)}</b><span>${inr(p.p)}</span>${p.was?`<s>${inr(p.was)}</s>`:''}</button>`).join('')}</div>`;
+ if(v==='prod'){const p=prodOf(arg);b=`<div style="border-radius:14px;overflow:hidden" id="kImg">${svg(p.k)}</div><div class="ktitle" style="margin-top:12px">${esc(p.n)}</div><div class="kmut">★ 4.6 · 1,284 ratings · Free delivery by Saturday</div><div class="sw">${p.sw.map((c,i)=>`<i class="${i?'':'on'}" style="background:${c}"></i>`).join('')}</div><div class="krow"><span>Price</span><b>${inr(p.p)}${p.was?` <s class="kmut">${inr(p.was)}</s>`:''}</b></div><div style="display:grid;gap:8px;margin-top:12px"><button class="kbtn" id="kAdd" data-go="add" data-id="${p.id}">Add to cart</button><button class="kbtn ghost" data-go="home">Back to shop</button></div>`}
+ if(v==='cart'){const p=cart&&prodOf(cart);b=p?`<div class="ktitle">Checkout</div><div class="order">${svg(p.k)}<div><b>${esc(p.n)}</b><div class="kmut">Qty 1</div></div></div><div class="krow"><span>Item</span><span>${inr(p.p)}</span></div><div class="krow"><span>Delivery</span><span>Free</span></div><div class="krow"><b>Total</b><b>${inr(p.p)}</b></div><div class="upi"><b>UPI</b><span class="kmut">${esc(activeCustomer.split(' ')[0].toLowerCase())}@okbank · selected</span></div><button class="kbtn" id="kPay" data-go="pay">Pay ${inr(p.p)}</button>`:`<div class="ktitle">Your cart is empty</div><button class="kbtn ghost" data-go="home">Browse products</button>`}
+ if(v==='paid')b=`<svg class="okc" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="#139a4b" stroke-width="3" id="okC"/><path d="M15 27l7 7 15-16" fill="none" stroke="#139a4b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="okP"/></svg><div style="text-align:center"><div class="ktitle">Payment successful</div><div class="kmut">Order ${esc(arg)} · arriving Saturday</div></div><div style="margin-top:16px"><button class="kbtn ghost" data-go="orders" id="kViewOrders">View orders</button></div>`;
+ if(v==='orders')b=`<div class="ktitle">Your orders</div>${orders.length?orders.map(o=>{const p=prodOf(o.prod);return `<div class="order">${svg(p.k)}<div><b>${esc(p.n)}</b><div class="kmut">${esc(o.id)} · ${esc(o.status)}</div><div style="display:flex;gap:6px;margin-top:6px">${o.ticket?`<button class="kbtn ghost" style="padding:8px" data-go="ticket" data-id="${o.ticket}">View ticket</button>`:`<button class="kbtn ghost" style="padding:8px" data-go="help" data-id="${o.id}" id="help-${o.id}">Get help</button>`}</div></div></div>`}).join(''):'<div class="kmut">No orders yet.</div>'}`;
+ if(v==='help'){const o=orders.find(x=>x.id===arg)||orders[0];b=`<div class="ktitle">Get help</div><div class="kmut">Order ${esc(o?o.id:'—')}</div><div class="kmut" style="margin-top:10px">What went wrong?</div><div class="chips" id="kChips">${['Payment issue','Delivery','Wrong item','Refund','Account','Feedback'].map(c=>`<button data-go="hcat" data-id="${c}" id="hc-${c.replace(/\W/g,'')}">${c}</button>`).join('')}</div><textarea id="kText" rows="5" placeholder="Tell us what happened" aria-label="Complaint"></textarea><div style="margin-top:10px"><button class="kbtn" id="kSend" data-go="send" data-id="${o?o.id:''}">Send complaint</button></div><div class="kmut" style="margin-top:8px" id="kErr"></div>`}
+ if(v==='ticket'){const tk=T.find(x=>x.id===arg);if(tk){tk.kUnread=false;const ms=tk.msgs.filter(m=>!m.pending&&m.from!=='note');
+  b=`<div class="ktitle">Ticket ${esc(tk.id)}</div><span class="tstat ${tk.status==='resolved'?'done':''}">${tk.status==='resolved'?'Resolved':'Open · '+esc(tk.team)}</span><div class="msgs" id="kMsgs">${ms.map(m=>m.from==='refund'?`<div class="msg them rcpt"><small>Kova refunds</small><strong>${inr(m.amount)} refunded</strong>${esc(m.text)}</div>`:`<div class="msg ${m.from==='customer'?'me':m.from==='system'?'sys':'them'}">${m.from==='agent'?'<small>Kova support</small>':m.from==='auto'?'<small>Kova (automatic)</small>':''}${esc(m.text)}</div>`).join('')}${tk.agentTyping?'<div class="msg them typing" aria-label="Kova support is typing"><i></i><i></i><i></i></div>':''}</div>${tk.status==='resolved'?`<div class="kmut" style="text-align:center">How did we do?</div><div class="stars">${[1,2,3,4,5].map(i=>`<button data-go="rate" data-id="${i}" id="star${i}" class="${tk.rating>=i?'on':''}" aria-label="${i} stars">★</button>`).join('')}</div>`:`<div style="display:flex;gap:6px"><input id="kReply" placeholder="Reply to Kova" aria-label="Reply"><button class="kbtn" style="width:auto" id="kReplyBtn" data-go="creply">Send</button></div>`}`;
+  const n=ms.length, old=seen[tk.id]||0; seen[tk.id]=n;
+  kv.innerHTML=header()+`<div class="kb">${b}</div>`;
+  const box=$('#kMsgs'); if(box&&n>old&&!RM)[...box.children].slice(old).forEach((e,i)=>gsap.from(e,{opacity:0,y:16,scale:.96,duration:.45,delay:i*.08,ease:'back.out(1.6)'}));
+  kv.scrollTop=kv.scrollHeight; return}}
+ kv.innerHTML=header()+`<div class="kb">${b}</div>`;
+ if(!RM)gsap.from('#kv .kb',{opacity:0,y:10,duration:.3});
+}
+kv.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)act(b.dataset.go,b.dataset.id)});
+function act(go,id){
+ if(go==='home'||go==='orders'||go==='cart'){kv.scrollTop=0;return view(go)}
+ if(go==='prod'){kv.scrollTop=0;if(running)mood('excited');return view('prod',id)}
+ if(go==='add'){cart=id;return view('cart')}
+ if(go==='pay'){payP=pay().catch(()=>{});return}
+ if(go==='help')return view('help',id);
+ if(go==='hcat'){$$('#kChips button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));return}
+ if(go==='send'){const tx=$('#kText').value.trim();if(tx.length<10){$('#kErr').textContent='Please write at least 10 characters.';return}return safe(submit(tx,id,activeCustomer))}
+ if(go==='ticket')return view('ticket',id);
+ if(go==='creply'){const v=$('#kReply').value.trim();if(v)safe(customerSays(kState.arg,v))}
+ if(go==='rate'){const tk=T.find(x=>x.id===kState.arg);if(tk){tk.rating=+id;sysLog(`rating ${tk.id} = ${id}★`,'c');view('ticket',tk.id);renderDesk();if(+id>=4)mood('delighted')}}
+}
+async function pay(){
+ const p=prodOf(cart);if(!p)return;const oid='KV-'+(orderNo++), u=activeCustomer.split(' ')[0].toLowerCase();
+ const shade=Object.assign(document.createElement('div'),{className:'shade'}), sh=document.createElement('div');
+ sh.className='sheet';sh.innerHTML=`<div class="kmut">Paying KOVA RETAIL</div><div class="ktitle" style="font-size:28px;margin:6px 0">${inr(p.p)}</div><div class="kmut">Enter UPI PIN</div><div class="pin">${'<i></i>'.repeat(4)}</div><div class="kmut" id="shSt">${esc(u)}@okbank</div>`;
+ vp.append(shade,sh); gsap.from(shade,{opacity:0,duration:.3}); await tween(sh,{y:0,duration:0}); gsap.from(sh,{yPercent:100,duration:.45,ease:'power3.out'}); await wait(600);
+ for(const i of sh.querySelectorAll('.pin i')){i.classList.add('on');gsap.from(i,{scale:1.8,duration:.25});await wait(220)}
+ sh.querySelector('#shSt').textContent='Processing…'; await wait(1000);
+ shade.remove(); sh.remove(); orders.unshift({id:oid,prod:p.id,status:'Arriving Saturday',amount:p.p}); cart=null; view('paid',oid);
+ for(const [s,d] of [['#okC',.5],['#okP',.4]]){const el=$(s);if(!el)continue;const L=el.getTotalLength();gsap.fromTo(el,{strokeDasharray:L,strokeDashoffset:L},{strokeDashoffset:0,duration:RM?0:d,delay:s==='#okP'?.4:0})}
+ if(running){mood('happy');if(scen.hero){await wait(1100);sms(`${inr(p.p)} debited from A/c XX4410 to KOVA RETAIL via UPI. Ref 6311.`);await wait(1300);sms(`${inr(p.p)} debited from A/c XX4410 to KOVA RETAIL via UPI. Ref 6312.`,'shake');mood('angry');await wait(1600)}}
+ return oid;
+}
+function sms(t,kind,title){const el=document.createElement('div');el.className='sm'+(kind==='credit'?' cr':kind==='kova'?' kova':'');el.innerHTML=`<b>${esc(title||'XX Bank · now')}</b>${esc(t)}`;$('#sms').appendChild(el);
+ gsap.from(el,{y:-30,opacity:0,duration:.45,ease:'back.out(1.6)'});if(kind==='shake')gsap.fromTo('#sms',{x:-8},{x:0,duration:.6,ease:'elastic.out(1,.3)'});
+ gsap.to(el,{opacity:0,y:-10,delay:6,duration:.4,onComplete:()=>el.remove()})}
+
+/* ---------- Ghost cursor ---------- */
+const cur=$('#cur'), vp=$('#vp'); let cx=40, cy=60;
+function reveal(box,el){const b=box.getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<b.top+50||r.bottom>b.bottom-10)box.scrollTop+=r.top-b.top-b.height/3}
+async function moveTo(sel){
+ const el=typeof sel==='string'?$(sel):sel; if(!el)return null;
+ if(kv.contains(el))reveal(kv,el);
+ const r=el.getBoundingClientRect(), v=vp.getBoundingClientRect();
+ const x=r.left-v.left+Math.min(r.width*.5,40), y=r.top-v.top+r.height*.5, d=Math.hypot(x-cx,y-cy); cx=x; cy=y;
+ gsap.to(cur,{opacity:1,duration:.2});
+ await tween(cur,{x,y,duration:RM?0:Math.min(1.1,.35+d/700),ease:'power2.inOut'});
+ return el;
+}
+async function click(sel){
+ const el=await moveTo(sel); if(!el)return; await wait(180);
+ const r=document.createElement('div');r.className='rip';r.style.left=cx+'px';r.style.top=cy+'px';vp.appendChild(r);
+ gsap.fromTo(r,{scale:.3,opacity:1},{scale:1.4,opacity:0,duration:.5,onComplete:()=>r.remove()});
+ gsap.fromTo(el,{scale:.96},{scale:1,duration:.25});
+ el.click(); await wait(320);
+}
+async function type(sel,text,t){
+ const el=await moveTo(sel); if(!el)return; el.focus({preventScroll:true});
+ if(t){t.custTyping=true;renderThread()}
+ for(const ch of text){el.value+=ch;el.scrollTop=el.scrollHeight;await wait(RM?2:(/[.,!?]/.test(ch)?160:24+Math.random()*32))}
+ if(t){t.custTyping=false}
+}
+
+/* ---------- Tickets, desk ---------- */
+const T=[]; let nextId=1038, selId=null, running=false, scen=SCEN[0], activeCustomer='Riya Sharma';
+const capS=t=>{$('#capStore').textContent=t}, capA=t=>{$('#capApi').textContent=t}, capD=t=>{$('#capDesk').textContent=t};
+let booting=true;
+function focusPane(p){if(booting||!$('#follow').checked||innerWidth>1100)return;showTab(p)}
+const refundable=t=>t.category==='payment'||t.category==='refund';
+const sorted=()=>[...T].sort((a,b)=>(a.status==='resolved')-(b.status==='resolved')||PRIS.indexOf(a.priority)-PRIS.indexOf(b.priority)||(a.due-b.due));
+function renderQueue(){
+ const q=$('#queue'), first={};
+ q.querySelectorAll('.qi').forEach(e=>first[e.dataset.id]=e.getBoundingClientRect().top);
+ q.innerHTML=T.length?sorted().map(t=>`<button class="qi ${t.id===selId?'sel':''} ${t.status==='resolved'?'res':''}" data-id="${t.id}"><div class="ring" id="r-${t.id}"><span>${t.priority}</span></div><div><b>${esc(t.customer)} · ${esc(t.title)}</b><small>${t.id} · ${esc(t.team)} · ${t.status==='resolved'?'resolved':'<span id="left-'+t.id+'"></span>'}${t.unread?'<span class="unread" aria-label="new message"></span>':''}</small></div><span class="chip" style="background:${PC[t.priority]}">${t.priority}</span></button>`).join(''):'<div class="empty">No tickets yet. Start the demo or send a complaint from the store.</div>';
+ q.querySelectorAll('.qi').forEach(e=>{const f=first[e.dataset.id], n=e.getBoundingClientRect().top;if(RM)return;if(f===undefined)gsap.from(e,{opacity:0,x:30,duration:.5});else if(f!==n)gsap.from(e,{y:f-n,duration:.6,ease:'power3.out'})});
+ tickSla(true);
+}
+$('#queue').addEventListener('click',e=>{const b=e.target.closest('.qi');if(b){selId=b.dataset.id;const t=T.find(x=>x.id===selId);if(t)t.unread=false;renderDesk()}});
+const REPLIES={
+ payment:['Sorry about that. I can see two debits of ₹2,499 for one order. I am refunding the extra one now.','Anything else I can help with?'],
+ security:['I have locked your account and cancelled the order. Please reset your password from the link we just sent.','Yes, the order is cancelled and no money was taken.'],
+ refund:['Sorry for the wait. I can see the return reached our warehouse; releasing your refund now.','Anything else I can help with?'],
+ delivery:['Sorry for the delay. The courier missed a scan; it is out for delivery today.','New date: tomorrow by 7 pm. I have waived the delivery fee.'],
+ product:['Sorry! A pickup for the black case is booked and the blue one ships today.','Pickup is tomorrow between 10 am and 2 pm.'],
+ feedback:['Thank you! I have shared this with our product team.','We will tell you when gift wrap is live.']};
+function nextAction(t){
+ if(t.status==='resolved')return null;
+ const n=t.msgs.filter(m=>m.from==='agent').length, R=REPLIES[t.category];
+ if(refundable(t))return n===0?{k:'reply',text:R[0]}:!t.refunded?{k:'refund'}:{k:'resolve'};
+ return n===0?{k:'reply',text:R[0]}:n===1?{k:'reply',text:R[1]}:{k:'resolve'};
+}
+function renderThread(){
+ const el=$('#thread'), t=T.find(x=>x.id===selId);
+ if(!t){el.innerHTML='<div class="empty">Select a ticket to read and reply.</div>';return}
+ const nx=nextAction(t), R=REPLIES[t.category], keep=$('#cin')?$('#cin').value:'';
+ const opts=[]; if(t.status!=='resolved'){
+  if(refundable(t)&&!t.refunded)opts.push({k:'refund',l:`Issue refund ${inr(t.amount)}`});
+  for(const r of R)if(!t.msgs.some(m=>m.text===r))opts.push({k:'reply',l:r});
+  opts.push({k:'resolve',l:'Resolve ticket'})}
+ el.innerHTML=`<div class="th"><span class="chip" style="background:${PC[t.priority]}">${t.priority}</span><b>${t.id}</b><span class="tagx">${esc(t.category)}</span><span class="tagx">${esc(t.team)}</span><span class="tagx">${Math.round(t.confidence*100)}%</span>${t.escalated?'<span class="tagx" style="border-color:var(--p0);color:#ff8a80">escalated</span>':''}</div>
+ <div class="tm" id="tm">${t.msgs.map(m=>m.from==='refund'?`<div class="dm rf"><small>Refund API</small>${inr(m.amount)} refunded · ${esc(m.ref)}${m.pending?' · sending…':' · delivered ✓'}</div>`:`<div class="dm ${m.from==='agent'?'ag':m.from==='system'||m.from==='note'?'sy':''}">${m.from==='customer'?`<small>${esc(t.customer)}</small>`:m.from==='auto'?'<small>Auto-reply</small>':m.from==='agent'?`<small>You${m.pending?' · sending…':' · delivered ✓'}</small>`:''}${esc(m.text)}</div>`).join('')}${t.custTyping?`<div class="dm typing" aria-label="${esc(t.customer)} is typing"><i></i><i></i><i></i></div>`:''}</div>
+ ${t.status==='resolved'?`<div class="comp"><div class="empty" style="padding:4px">Resolved${t.rating?` · rated ${t.rating}★`:''}</div></div>`:`<div class="comp"><div class="sugg">${opts.map(o=>`<button data-k="${o.k}" data-t="${esc(o.l)}" class="${o.k!=='reply'?'act':''} ${nx&&nx.k===o.k&&(o.k!=='reply'||nx.text===o.l)?'hint':''}">${esc(o.l.length>60?o.l.slice(0,58)+'…':o.l)}</button>`).join('')}</div><form class="crow" id="cform"><input id="cin" placeholder="Write a reply" aria-label="Reply to customer" autocomplete="off"><button class="btn pri" type="submit">Send</button></form></div>`}`;
+ const tm=$('#tm');tm.scrollTop=tm.scrollHeight; if($('#cin'))$('#cin').value=keep;
+ el.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='refund')safe(refund(t.id));else if(k==='resolve')safe(resolve(t.id));else{$('#cin').value=b.dataset.t;$('#cin').focus()}});
+ const f=$('#cform'); if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#cin').value.trim();if(v){$('#cin').value='';safe(agentReply(t.id,v))}};
+}
+function renderMetrics(){
+ $('#mOpen').textContent=T.filter(t=>t.status!=='resolved').length;
+ const fr=T.filter(t=>t.firstReply!=null).map(t=>t.firstReply-t.created).sort((a,b)=>a-b);
+ $('#mFr').textContent=fr.length?fmt(fr[fr.length>>1]):'—';
+ const done=T.filter(t=>t.firstReply!=null||t.breached);
+ $('#mSla').textContent=done.length?Math.round(done.filter(t=>!t.breached).length/done.length*100)+'%':'—';
+ const r=T.filter(t=>t.rating);$('#mCsat').textContent=r.length?(r.reduce((a,t)=>a+t.rating,0)/r.length).toFixed(1)+'★':'—';
+}
+const renderDesk=()=>{renderQueue();renderThread();renderMetrics()};
+const fmt=s=>{s=Math.max(0,Math.round(s));return s>=60?Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s':s+'s'};
+let lastRing=-1;
+function tickSla(force){
+ if(!force&&simNow-lastRing<.25)return; lastRing=simNow;
+ for(const t of T){
+  if(t.status==='resolved')continue;
+  const left=t.due-simNow, frac=Math.max(0,Math.min(1,left/SLA[t.priority]));
+  const r=document.getElementById('r-'+t.id); if(r)r.style.background=`conic-gradient(${PC[t.priority]} ${frac*360}deg,#2a2b31 0)`;
+  const l=document.getElementById('left-'+t.id); if(l)l.textContent=t.firstReply!=null?'replied':left>0?fmt(left)+' left':'SLA breached';
+  if(left<=0&&t.firstReply==null&&!t.escalated)safe(escalate(t));
+ }
+}
+
+/* ---------- API screen: animated call player ---------- */
+const term=$('#term');
+function sysLog(s,c=''){const d=document.createElement('div');if(c)d.className=c;d.textContent=s;term.appendChild(d);if(!RM)gsap.from(d,{opacity:0,x:-8,duration:.25});while(term.children.length>120)term.firstChild.remove();term.scrollTop=term.scrollHeight}
+$('#legend').innerHTML=PRIS.map(p=>`<span><i style="background:${PC[p]}"></i>${p}</span>`).join('');
+function setCall(m,p){$('#call').innerHTML=`<em>${esc(m)}</em>${esc(p)}`;if(!RM)gsap.fromTo('#call',{opacity:0,y:-6},{opacity:1,y:0,duration:.4})}
+let flowTl=null;
+function setFlow(dir){
+ if(flowTl)flowTl.kill(); $$('.fn').forEach(e=>e.classList.remove('lit','got')); $$('.ft i').forEach(i=>gsap.set(i,{opacity:0,left:'0%'}));
+ if(!dir)return;
+ const order=dir==='in'?[0,1,2]:dir==='out'?[2,1,0]:[1,2];
+ $('#fn'+order[0]).classList.add('lit');
+ if(RM){order.forEach(i=>$('#fn'+i).classList.add('lit'));return}
+ flowTl=gsap.timeline({repeat:-1,repeatDelay:.25});
+ for(let k=0;k<order.length-1;k++){const a=order[k],b=order[k+1],d=$('#fd'+Math.min(a,b)),fwd=b>a;
+  flowTl.fromTo(d,{left:fwd?'0%':'100%',opacity:1},{left:fwd?'100%':'0%',duration:.7,ease:'power1.inOut',onComplete:()=>$('#fn'+b).classList.add('lit')}).set(d,{opacity:0})}
+}
+function endFlow(dir,label){if(flowTl)flowTl.kill();$$('.ft i').forEach(i=>gsap.set(i,{opacity:0}));const last=dir==='in'?2:dir==='out'?0:2;$$('.fn').forEach(e=>e.classList.add('lit'));const n=$('#fn'+last);n.classList.add('got');if(!RM)gsap.fromTo(n,{scale:1.25},{scale:1,duration:.5,ease:'back.out(3)'})}
+function showBox(id){const b=$(id);if(b.hidden){b.hidden=false;if(!RM)gsap.from(b,{opacity:0,y:14,duration:.4,ease:'power2.out'})}}
+async function printJson(id,obj,fast){
+ const el=$(id); el.textContent=''; const lines=JSON.stringify(obj,null,2).split('\n');
+ for(const l of lines){el.textContent+=(el.textContent?'\n':'')+l;if(!fast&&!RM)await wait(45)}
+}
+function typeText(el,text,dur){const o={n:0};return tween(o,{n:text.length,duration:RM?0:dur,ease:'none',onUpdate:()=>{el.textContent=text.slice(0,Math.round(o.n))}}).then(()=>{el.textContent=text})}
+let lane=Promise.resolve();
+function play(steps,opt){const p=lane.then(()=>doPlay(steps,opt));lane=p.catch(()=>{});return p}
+async function doPlay(steps,{method,path,dir,body,fast,title,result}){
+ setCall(method,path); setFlow(dir); capA(title);
+ const ol=$('#steps'); ol.innerHTML='';
+ $('#bxReq').hidden=$('#bxRes').hidden=true; $('#bxRes').classList.remove('dlv'); if(dir!=='in')$('#bxDec').hidden=true;
+ if(dir==='in'){$('#bxDec').hidden=true;$('#verdict').innerHTML='';$('#bars').innerHTML='';$('#reasons').textContent=''}
+ sysLog(`$ ${method} ${path}`,'s'); focusPane('pipeline');
+ for(let i=0;i<steps.length;i++){
+  const s=steps[i], li=document.createElement('li'); li.className='st cur'+(s.deliver?' dl':'');
+  li.innerHTML=`<span class="dot">${s.deliver?'✓':i+1}</span><div><b>${esc(s.name)}</b><code></code></div><span class="us">0 µs</span>`;
+  ol.appendChild(li); reveal(ol,li);
+  if(!RM&&!fast){gsap.from(li,{opacity:0,x:-24,duration:.35,ease:'power3.out'});gsap.fromTo(li,{'--l':0},{'--l':1,duration:.3})}
+  const usv=Math.round(s.us[0]+Math.random()*(s.us[1]-s.us[0])), o={v:0};
+  gsap.to(o,{v:usv,duration:fast||RM?0:.6,ease:'power1.out',onUpdate:()=>{li.querySelector('.us').textContent=Math.round(o.v).toLocaleString('en-IN')+' µs'}});
+  if(s.log)sysLog(s.log,s.lc||'');
+  if(s.run)await s.run(fast);
+  await typeText(li.querySelector('code'),s.code,fast?0:Math.min(.7,s.code.length*.012));
+  await wait(fast?60:(s.hold||380));
+  li.classList.remove('cur'); li.classList.add('done');
+  if(!RM&&!fast)gsap.fromTo(li.querySelector('.dot'),{scale:1.35},{scale:1,duration:.35,ease:'back.out(3)'});
+ }
+ endFlow(dir);
+ if(result){$('#resT').textContent=result.title;showBox('#bxRes');if(result.ok)$('#bxRes').classList.add('dlv');await printJson('#res',result.body,fast)}
+}
+const titleOf=c=>({payment:'Charged twice',security:'Account takeover',refund:'Refund not received',delivery:'Late delivery',product:'Wrong item',feedback:'Feature idea'})[c];
+function showVerdict(c,full){
+ showBox('#bxDec');
+ $('#verdict').innerHTML=full?`<span class="chip" style="background:${PC[c.priority]}">${c.priority}</span><span class="tagx">${esc(c.category)}</span><span class="tagx">${esc(c.severity)}</span><span class="tagx">→ ${esc(c.team)}</span>`:`<span class="tagx">${esc(c.category)} · ${Math.round(c.confidence*100)}%</span>`;
+ if(full){$('#reasons').textContent='Why: '+c.reasons.join(' · ');if(!RM)gsap.from('#verdict .chip',{scale:0,duration:.5,ease:'back.out(2.5)'});return}
+ const ord=Object.entries(c.scores).sort((a,b)=>b[1]-a[1]);
+ $('#bars').innerHTML=ord.map(([k,v])=>`<div class="bar"><span>${k}</span><div><i data-w="${(v*100).toFixed(1)}"></i></div><span>${Math.round(v*100)}%</span></div>`).join('');
+ $$('#bars i').forEach((i,n)=>gsap.to(i,{width:i.dataset.w+'%',duration:RM?0:.7,delay:RM?0:n*.08,ease:'power2.out'}));
+}
+
+/* ---------- Calls ---------- */
+async function pipeline(text,customer,orderId,fast){
+ const c=classify(text), id='TKT-'+(nextId++), pid=48200+Math.floor(Math.random()*90), off=(nextId-1)*512;
+ const sc=SCEN.find(s=>s.text===text), amount=(orders.find(o=>o.id===orderId)||{}).amount||(sc?prodOf(sc.prod).p:999);
+ const ord=Object.entries(c.scores).sort((a,b)=>b[1]-a[1]);
+ core.packetIn();
+ await play([
+  {name:'Request received',code:'gateway · server/index.js',us:[80,160],log:`gateway: ${new TextEncoder().encode(text).length} B from ${customer}`,run:async f=>{showBox('#bxReq');$('#reqT').textContent='Request · POST /api/complaints';await printJson('#req',{room:'live',customer,order_id:orderId,text:text.length>80?text.slice(0,78)+'…':text},f)}},
+  {name:'Validate + duplicate check',code:'length 10–1000 · Idempotency-Key · 60 s window',us:[30,90],log:'gateway: valid, no duplicate'},
+  {name:'Spawn worker',code:'execFile("bin/triage_worker") · text on stdin',us:[900,1400],log:`execFile → triage_worker[${pid}]`,lc:'c'},
+  {name:'Create pipes',code:'triage_worker.c · pipe() ×2 → [3,4] [5,6]',us:[4,12],log:`[${pid}] pipe() = [3,4]  pipe() = [5,6]`},
+  {name:'Fork classifier',code:`triage_worker.c · fork() = ${pid+1}`,us:[300,700],log:`[${pid}] fork() = ${pid+1}`,lc:'c'},
+  {name:'Exec shell script',code:'dup2(3,0) dup2(6,1) execl("/bin/sh","triage.sh")',us:[900,1600],log:`[${pid+1}] execl("/bin/sh","sh","shell/triage.sh")`},
+  {name:'Naive Bayes in awk',code:'awk -f nb.awk model/nb.tsv',us:[1800,3200],log:`triage.sh: ${ord.slice(0,3).map(([k,v])=>k+'='+v.toFixed(2)).join(' ')}`,run:async()=>showVerdict(c,false),hold:900},
+  {name:'Severity rules',code:`grep -Eiq → ${c.severity}`,us:[300,700],log:`triage.sh: severity=${c.severity}  ${c.reasons.join(', ')}`},
+  {name:'Priority + route',code:`matrix[${c.category}][${c.severity}] → ${c.priority} · ${c.team}`,us:[40,90],log:`triage.sh: ${c.category} × ${c.severity} → ${c.priority}`,lc:'w',run:async()=>{showVerdict(c,true);core.drop(c.priority)},hold:900},
+  {name:'Collect result',code:`waitpid(${pid+1}) = exit 0`,us:[30,80],log:`[${pid}] waitpid(${pid+1}) = exit 0`},
+  {name:'Store ticket (record lock)',code:`fcntl(F_SETLKW) lseek(${off}) write(512)`,us:[60,140],log:`[${pid}] fcntl(F_WRLCK ${off},512) write(512) = 512`,lc:'c'},
+  {name:`Auto-reply sent to ${customer.split(' ')[0]}`,code:'SSE ticket.created → desk · message → customer',us:[90,200],log:`gateway: SSE → desk + customer (${id})`,deliver:true}
+ ],{method:'POST',path:'/api/complaints',dir:'in',fast,title:`New complaint from ${customer.split(' ')[0]}: classifying`,result:{title:'Response · 201 Created',body:{ticket_id:id,category:c.category,severity:c.severity,priority:c.priority,team:c.team,confidence:+c.confidence.toFixed(2),sla_seconds:SLA[c.priority]}}});
+ const t={id,customer,orderId,text,amount,title:titleOf(c.category),...c,status:'open',created:simNow,due:simNow+SLA[c.priority],firstReply:null,msgs:[{from:'customer',text}],unread:true,escalated:false,rating:0,refunded:false};
+ t.msgs.push({from:'auto',text:`We've got your complaint (${id}). Priority ${c.priority}: ${c.team} will reply within ${fmt(SLA[c.priority])}.`});
+ T.push(t); if(!selId||!fast)selId=id; renderDesk();
+ capA(`${id}: ${c.category} · ${c.severity} · ${c.priority} → ${c.team}`);
+ return t;
+}
+async function submit(text,orderId,customer){
+ const o=orders.find(x=>x.id===orderId); capS('Complaint sent. Kova is processing it…'); mood('anxious');
+ const t=await pipeline(text,customer,orderId);
+ if(o){o.ticket=t.id;o.status='Help requested'}
+ view('ticket',t.id); capS(`${customer.split(' ')[0]} got an automatic reply: ticket ${t.id}`);
+ capD(`${t.id} is in the queue. Your move: pick the highlighted action`); focusPane('desk');
+ if($('#auto').checked)safe(autoAgent(t));
+ return t;
+}
+async function agentReply(id,text){
+ const t=T.find(x=>x.id===id); if(!t||t.status==='resolved')return;
+ const first=t.firstReply==null; if(first)t.firstReply=simNow;
+ const m={from:'agent',text,pending:true}; t.msgs.push(m); t.agentTyping=true; renderDesk(); if(kState.view==='ticket'&&kState.arg===id)view('ticket',id);
+ core.packetOut(t.priority);
+ await play([
+  {name:'Reply received',code:`gateway · ${text.length} chars from desk`,us:[60,120],log:'gateway: agent reply',run:async f=>{showBox('#bxReq');$('#reqT').textContent=`Request · POST …/${id}/replies`;await printJson('#req',{ticket_id:id,from:'agent',text:text.length>70?text.slice(0,68)+'…':text},f)}},
+  {name:'Read ticket',code:'ticket_store.c · fcntl(F_RDLCK) pread(512)',us:[20,50],log:`ticketctl: pread ${id}`},
+  {name:first?'Set first_reply (SLA met)':'Update ticket',code:'fcntl(F_WRLCK) lseek write(512)',us:[50,120],log:first?'ticketctl: first_reply set, SLA timer stopped':'ticketctl: updated',lc:'c'},
+  {name:'Log event',code:'events.log · write(O_APPEND)',us:[8,20],log:`events.log += reply ${id}`},
+  {name:`Delivered to ${t.customer.split(' ')[0]}`,code:'SSE message → customer screen',us:[60,140],log:'gateway: SSE message → customer ✓',lc:'c',deliver:true}
+ ],{method:'POST',path:`/api/complaints/${id}/replies`,dir:'out',title:`Sending your reply to ${t.customer.split(' ')[0]}`,result:{ok:1,title:'Delivered to customer',body:{status:'delivered',ticket_id:id,first_reply:first}}});
+ m.pending=false; t.agentTyping=false; t.kUnread=true; renderDesk();
+ sms('New reply on '+id,'kova','Kova support'); if(kState.view==='ticket'&&kState.arg===id)view('ticket',id); else if(['home','orders'].includes(kState.view))view(kState.view);
+ capD(`Reply delivered to ${t.customer.split(' ')[0]}`); safe(customerBot(t,'reply'));
+}
+async function refund(id){
+ const t=T.find(x=>x.id===id); if(!t||t.refunded||t.status==='resolved')return;
+ if(t.firstReply==null)t.firstReply=simNow;
+ const ref='RF-'+(55800+Math.floor(Math.random()*99)), m={from:'refund',amount:t.amount,ref,text:` to ${t.customer.split(' ')[0].toLowerCase()}@okbank. Ref ${ref}. It reaches your bank in 3–5 working days.`,pending:true};
+ t.msgs.push(m); t.agentTyping=true; renderDesk(); if(kState.view==='ticket'&&kState.arg===id)view('ticket',id);
+ core.packetOut(t.priority);
+ await play([
+  {name:'Refund requested',code:`gateway · ${inr(t.amount)} for ${t.orderId}`,us:[60,120],log:`gateway: refund ${inr(t.amount)} ${t.orderId}`,run:async f=>{showBox('#bxReq');$('#reqT').textContent='Request · POST /api/payments/refund';await printJson('#req',{ticket_id:id,order_id:t.orderId,amount:t.amount,reason:t.category==='payment'?'duplicate_charge':'return_received'},f)}},
+  {name:t.category==='payment'?'Verify duplicate debit':'Verify return received',code:t.category==='payment'?'ledger: 2 debits · 1 order → 1 extra':'warehouse scan: returned 10 days ago',us:[200,500],log:t.category==='payment'?'ledger: Ref 6311 + 6312 for one order':'ledger: return RT-4471 received'},
+  {name:'Refund lock (once only)',code:'fcntl(F_WRLCK) on ticket record · Idempotency-Key',us:[40,90],log:`ticketctl: refund lock ${id}`,lc:'c'},
+  {name:'Call bank refund API',code:`POST bank/refunds → 200 OK · ${ref}`,us:[2200,4800],log:`bank: refund accepted ${ref}`,lc:'w',hold:900},
+  {name:'Save refund reference',code:'lseek write(512) · refunded=1',us:[50,110],log:`ticketctl: ${id} refunded ${ref}`},
+  {name:'Log event',code:'events.log · write(O_APPEND)',us:[8,20],log:`events.log += refund ${id}`},
+  {name:`Refund receipt delivered to ${t.customer.split(' ')[0]}`,code:'SSE message + bank SMS → customer',us:[60,140],log:'gateway: SSE refund → customer ✓',lc:'c',deliver:true}
+ ],{method:'POST',path:'/api/payments/refund',dir:'out',title:`Refunding ${inr(t.amount)} to ${t.customer.split(' ')[0]}`,result:{ok:1,title:'Delivered to customer',body:{status:'refunded',amount:t.amount,reference:ref,eta:'3–5 working days'}}});
+ m.pending=false; t.agentTyping=false; t.refunded=true; t.kUnread=true; renderDesk();
+ sms(`${inr(t.amount)} refund initiated to A/c XX4410 by KOVA RETAIL. Ref ${ref}.`,'credit');
+ if(kState.view==='ticket'&&kState.arg===id)view('ticket',id); else if(['home','orders'].includes(kState.view))view(kState.view);
+ capD(`Refund delivered to ${t.customer.split(' ')[0]}`); safe(customerBot(t,'refund'));
+}
+async function customerSays(id,text){
+ const t=T.find(x=>x.id===id); if(!t)return;
+ t.msgs.push({from:'customer',text}); t.unread=selId!==id; view('ticket',id); renderDesk();
+ await play([
+  {name:'Customer reply received',code:`gateway · ${text.length} chars`,us:[60,120],log:`gateway: customer reply`,run:async f=>{showBox('#bxReq');$('#reqT').textContent=`Request · POST …/${id}/customer-replies`;await printJson('#req',{ticket_id:id,from:'customer',text},f)}},
+  {name:'Log event',code:'events.log · write(O_APPEND)',us:[8,20],log:`events.log += customer-reply ${id}`},
+  {name:'Delivered to desk',code:'SSE message → desk',us:[60,140],log:'gateway: SSE message → desk ✓',lc:'c',deliver:true}
+ ],{method:'POST',path:`/api/complaints/${id}/customer-replies`,dir:'in',title:`${t.customer.split(' ')[0]} replied`});
+ const nx=nextAction(t); capD(`${t.customer.split(' ')[0]} replied. Next: ${nx?nx.k==='refund'?'issue the refund':nx.k==='resolve'?'resolve the ticket':'answer':'done'}`); renderDesk(); focusPane('desk');
+ if($('#auto').checked)safe(autoAgent(t));
+}
+async function resolve(id){
+ const t=T.find(x=>x.id===id); if(!t||t.status==='resolved')return;
+ if(t.firstReply==null)t.firstReply=simNow;
+ core.packetOut(t.priority);
+ await play([
+  {name:'Resolve requested',code:'gateway · PATCH status=resolved',us:[60,120],log:'gateway: PATCH status=resolved',run:async f=>{showBox('#bxReq');$('#reqT').textContent=`Request · PATCH /api/complaints/${id}`;await printJson('#req',{status:'resolved'},f)}},
+  {name:'Write ticket',code:'fcntl(F_WRLCK) lseek write(512)',us:[50,120],log:`ticketctl resolve ${id}`,lc:'c'},
+  {name:'Stop SLA timer',code:'sla_daemon skips resolved records',us:[5,10],log:'sla_daemon: record ignored on next SIGALRM'},
+  {name:`Delivered to ${t.customer.split(' ')[0]}`,code:'SSE ticket.updated + rating request',us:[60,140],log:'gateway: SSE ticket.updated → customer ✓',lc:'c',deliver:true}
+ ],{method:'PATCH',path:`/api/complaints/${id}`,dir:'out',title:`Resolving ${id}`,result:{ok:1,title:'Delivered to customer',body:{status:'resolved',ticket_id:id}}});
+ t.status='resolved'; t.msgs.push({from:'system',text:'Ticket resolved'}); t.kUnread=true; renderDesk();
+ if(kState.view==='ticket'&&kState.arg===id)view('ticket',id);
+ capD(`${id} resolved`); safe(customerBot(t,'resolve'));
+}
+async function escalate(t){
+ t.escalated=true; t.breached=true; const from=t.priority, to=PRIS[Math.max(0,PRIS.indexOf(from)-1)];
+ const what=from===to?`already ${to}, on-call manager paged`:`escalated ${from} → ${to}, manager notified`;
+ t.priority=to; t.due=simNow+SLA[to]; t.msgs.push({from:'note',text:`SLA breached: ${what}`});
+ renderDesk(); const b=$('#banner'); b.textContent=`SIGALRM: ${t.id} breached its SLA. ${what[0].toUpperCase()+what.slice(1)}.`;
+ gsap.timeline().to(b,{opacity:1,duration:.3}).to(b,{opacity:0,duration:.4,delay:3.2});
+ capD(`${t.id} escalated by sla_daemon`);
+ await play([
+  {name:'Timer fired',code:'sla_daemon.c · setitimer → SIGALRM',us:[2,6],log:'sla_daemon: SIGALRM tick',lc:'w'},
+  {name:'Scan records',code:'fcntl(F_RDLCK) pread · due passed, no reply',us:[40,90],log:`sla_daemon: ${t.id} breached`},
+  {name:from===to?'Page on-call manager':'Raise priority',code:'fcntl(F_WRLCK) lseek write(512)',us:[50,110],log:`sla_daemon: ${t.id} ${from===to?'P0 breach, page on-call':from+' → '+to}`,lc:'w'},
+  {name:'Notify gateway',code:'write(sla.fifo, "ESCALATE …")',us:[10,30],log:`fifo: ESCALATE live ${t.id} ${from} ${to}`,lc:'c'},
+  {name:'Delivered to desk',code:'SSE ticket.escalated',us:[60,140],log:'gateway: SSE ticket.escalated → desk ✓',deliver:true}
+ ],{method:'SIGALRM',path:'sla_daemon tick',dir:'sys',title:`${t.id} breached its SLA`});
+}
+async function autoAgent(t){
+ await wait(2400); const nx=nextAction(t); if(!nx)return;
+ if(nx.k==='reply')return agentReply(t.id,nx.text);
+ if(nx.k==='refund')return refund(t.id);
+ return resolve(t.id);
+}
+async function customerBot(t,ev){
+ const s=SCEN.find(x=>x.text===t.text), first=t.customer.split(' ')[0];
+ await wait(1500);
+ if(kState.view!=='ticket'||kState.arg!==t.id)view('ticket',t.id);
+ focusPane('store');
+ if(ev==='resolve'){mood('relieved');capS(`${first} rates the help`);await wait(400);await click('#star5');capS(`${first} is happy. Story complete.`);return}
+ const nAg=t.msgs.filter(m=>m.from==='agent').length; let line=null;
+ if(ev==='refund'){mood('relieved');line=s&&refundable(t)?s.f2:'Got it, thank you so much!'}
+ else if(refundable(t)){if(!t.refunded&&!t.saidF1){t.saidF1=1;mood('hopeful');line=s?s.f1:'Okay, please do.'}}
+ else if(nAg===1){mood('hopeful');line=s?s.f1:'Okay, when will this be fixed?'}
+ else if(nAg===2){mood('happy');line=s?s.f2:'Thank you!'}
+ if(!line)return;
+ capS(`${first} reads it and replies`);
+ await type('#kReply',line,t); await click('#kReplyBtn');
+ if(ev==='refund'||(!refundable(t)&&nAg===2))mood('happy');
+}
+
+/* ---------- Scenario runner ---------- */
+async function runScenario(){
+ epoch++; running=true; scen=SCEN.find(s=>s.id===$('#scen').value)||SCEN[0];
+ activeCustomer=scen.hero?'Riya Sharma':NAMES[1+Math.floor(Math.random()*(NAMES.length-1))];
+ $('.cursor .tag').textContent=activeCustomer.split(' ')[0]; moodNow=''; mood('happy');
+ if(paused)togglePause();
+ try{
+  focusPane('store'); view('home'); kv.scrollTop=0; capS(`${activeCustomer.split(' ')[0]} opens Kova`);
+  await wait(500); await moveTo('.hero'); await wait(400);
+  capS('Browsing products'); await moveTo('#pc-cube'); await wait(300);
+  await click('#pc-'+scen.prod); capS('Looking at the product'); await wait(800);
+  await click('#kAdd'); capS('Checking out with UPI'); await wait(500);
+  await click('#kPay'); capS('Entering the UPI PIN'); await payP;
+  if(scen.hero){capS('Two debit SMS for one order: charged twice!');await wait(1200)}
+  else{mood('upset');capS('Something went wrong with the order');await wait(900)}
+  await click('#kViewOrders'); capS('Opens Orders → Get help'); await wait(500);
+  await click('#help-'+orders[0].id); await wait(300);
+  await click('#hc-'+scen.cat.replace(/\W/g,'')); capS('Typing the complaint');
+  await type('#kText',scen.text); await wait(300);
+  await click('#kSend');
+ }catch(e){} finally{running=false; gsap.to(cur,{opacity:.35,duration:.4})}
+}
+async function rushHour(){
+ epoch++; capD('Rush hour: 6 complaints arrive at once'); const list=[...SCEN].sort(()=>Math.random()-.5);
+ try{for(const s of list){await wait(200);await pipeline(s.text,NAMES[Math.floor(Math.random()*NAMES.length)],'KV-'+(19000+Math.floor(Math.random()*900)),true)}}catch(e){}
+ capD('Queue re-sorted: P0 first, then the least time left'); focusPane('desk');
+}
+function reset(){
+ epoch++; gsap.globalTimeline.clear(); lane=Promise.resolve(); setFlow(null); running=false; T.length=0; selId=null; nextId=1038; simNow=0; cart=null; seen={};
+ orders.length=0; orders.push({id:'KV-20874',prod:'cube',status:'Delivered 2 Dec',amount:1799}); orderNo=20931; activeCustomer='Riya Sharma'; moodNow=''; mood('happy');
+ $('#sms').innerHTML=''; $$('#vp .sheet,#vp .shade').forEach(e=>e.remove()); term.innerHTML=''; $('#steps').innerHTML='<li class="idle">Steps appear here one by one when a call arrives.</li>';
+ ['#bxReq','#bxDec','#bxRes'].forEach(b=>$(b).hidden=true);
+ setCall('IDLE','no request yet'); gsap.set(cur,{opacity:0}); view('home'); renderDesk();
+ capS('Kova store. Press Start, or shop and complain yourself.'); capA('Waiting for a request'); capD('Queue sorted by priority, then time left');
+ sysLog('sla_daemon[48101]: started, setitimer 1s, fifo /tmp/triage/sla.fifo','s'); sysLog('gateway: listening on :10000','s');
+}
+function togglePause(){paused=!paused; paused?gsap.globalTimeline.pause():gsap.globalTimeline.resume(); $('#playBtn').textContent=paused?'Play':'Pause'}
+
+/* ---------- 3D triage core ---------- */
+const core=(()=>{
+ const cv=$('#gl'); let ok=false, R, S, C, prism, packet, inner, rails=[], spin=.004;
+ try{ if(window.THREE){R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});ok=true} }catch(e){}
+ if(!ok){cv.replaceWith(Object.assign(document.createElement('div'),{className:'empty',textContent:'3D view needs WebGL'}));return {packetIn(){},drop(){},packetOut(){}}}
+ R.setPixelRatio(Math.min(2,devicePixelRatio));
+ S=new THREE.Scene(); C=new THREE.PerspectiveCamera(38,1,.1,100); C.position.set(0,1.4,8.2); C.lookAt(0,-.3,0);
+ S.add(new THREE.AmbientLight(0xffffff,.55)); const dl=new THREE.DirectionalLight(0xffffff,.9); dl.position.set(3,5,4); S.add(dl);
+ const pl=new THREE.PointLight(0xff4d2e,1.2,10); pl.position.set(0,0,1.5); S.add(pl);
+ const g=new THREE.OctahedronGeometry(1,0);
+ prism=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xdfe3ea,metalness:.2,roughness:.1,transparent:true,opacity:.28}));
+ prism.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0xff4d2e})));
+ prism.position.y=.35; S.add(prism);
+ inner=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,1),new THREE.MeshStandardMaterial({color:0xff4d2e,emissive:0xff4d2e,emissiveIntensity:.4}));
+ prism.add(inner);
+ PRIS.forEach((p,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.08,3.2),new THREE.MeshStandardMaterial({color:PC[p],emissive:PC[p],emissiveIntensity:.08,roughness:.5}));m.position.set((i-2)*1.05,-1.35,-.4);S.add(m);rails.push(m)});
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,8),new THREE.MeshStandardMaterial({color:0x15161a,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.4;S.add(floor);
+ packet=new THREE.Mesh(new THREE.SphereGeometry(.16,24,16),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.6}));
+ packet.visible=false; S.add(packet);
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.fov=w<420?50:38;C.updateProjectionMatrix()};
+ new ResizeObserver(size).observe(cv); size();
+ const loop=()=>{if(!document.hidden&&cv.clientWidth){if(!RM)prism.rotation.y+=spin*(paused?0:1);R.render(S,C)}requestAnimationFrame(loop)}; loop();
+ const col=c=>{packet.material.color.set(c);packet.material.emissive.set(c)};
+ const pulse=()=>{spin=.06;gsap.to(inner.material,{emissiveIntensity:1.4,duration:.35,yoyo:true,repeat:3,onComplete:()=>{spin=.004}})};
+ return {
+  packetIn(){gsap.killTweensOf(packet.position);packet.visible=true;packet.position.set(-4.2,1.6,.4);col(0xffffff);gsap.to(packet.position,{x:0,y:.35,z:0,duration:1.1,ease:'power2.in',onComplete:pulse})},
+  drop(p){const r=rails[PRIS.indexOf(p)];col(PC[p]);
+   gsap.timeline().to(packet.position,{x:r.position.x,y:-1.2,z:.9,duration:.8,ease:'power2.in'}).to(packet.position,{z:-2,duration:.9,ease:'power1.inOut'}).set(packet,{visible:false});
+   gsap.fromTo(r.material,{emissiveIntensity:.9},{emissiveIntensity:.08,duration:2.2})},
+  packetOut(p){const r=rails[PRIS.indexOf(p)]||rails[2];gsap.killTweensOf(packet.position);packet.visible=true;col(PC[p]||0xffffff);packet.position.set(r.position.x,-1.2,-2);
+   gsap.fromTo(r.material,{emissiveIntensity:.9},{emissiveIntensity:.08,duration:1.6});
+   gsap.timeline().to(packet.position,{z:.6,duration:.7,ease:'power1.inOut'}).to(packet.position,{x:0,y:.35,z:0,duration:.6,ease:'power2.out',onComplete:pulse}).call(()=>col(0x5fe0a0)).to(packet.position,{x:-4.4,y:1.7,z:.4,duration:1,ease:'power2.in',delay:.5}).set(packet,{visible:false})}
+ };
+})();
+
+/* ---------- Tabs, controls, boot ---------- */
+function showTab(id){$$('.pane').forEach(p=>p.classList.toggle('show',p.id==='p-'+id));$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+$$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+const fromHash=()=>{const h=location.hash.slice(1);if(['store','pipeline','desk'].includes(h))showTab(h)};
+addEventListener('hashchange',fromHash);
+$('#scen').innerHTML=SCEN.map(s=>`<option value="${s.id}">${s.id} · ${esc(s.name)}</option>`).join('');
+$('#startBtn').onclick=()=>{reset();safe(runScenario())};
+$('#playBtn').onclick=togglePause;
+$$('#speed button').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.s));
+$('#rushBtn').onclick=()=>safe(rushHour());
+$('#resetBtn').onclick=reset;
+$('#breachBtn').onclick=()=>{const t=T.find(x=>x.id===selId&&x.status!=='resolved'&&x.firstReply==null)||sorted().find(x=>x.status!=='resolved'&&x.firstReply==null);if(t){t.due=simNow+5;capD(`${t.id}: SLA runs out in 5 s`)}else capD('No unanswered open ticket to breach')};
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key===' '){e.preventDefault();togglePause()}});
+
+reset(); fromHash();
+/* seed: two earlier tickets so the desk opens mid-use */
+(async()=>{try{const a=await pipeline(SCEN[2].text,'Arjun Rao','KV-20412',true);a.created-=40;a.due-=40;
+ const b=await pipeline(SCEN[5].text,'Meera Iyer','KV-20377',true);b.firstReply=simNow;b.msgs.push({from:'agent',text:REPLIES.feedback[0]});b.status='resolved';b.rating=5;b.unread=false;a.unread=false;
+ selId=a.id;renderDesk();capA('Last call: '+a.id+'. Ready for the next request');capD('Queue sorted by priority, then time left')}catch(e){}booting=false})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+# Implementation Plan — TriageOS (Complaint Prioritization API)
+
+The one living plan for this project. Add changes to the phase they belong to
+(`agylite plan reconcile "<request>"`); do not create separate mini-plans. Statuses:
+NOT_STARTED · PLANNED · IN_PROGRESS · PARTIALLY_COMPLETE · BLOCKED · READY_FOR_VERIFICATION · VERIFIED · COMPLETED ·
+INTENTIONALLY_DEFERRED. Decisions live in [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md) (D-001 … D-006).
+
+**Course:** Unix System Programming (BCS515C) · IA Component 2, Problem Based Learning
+**Problem statement:** Complaint Prioritization API
+**Part A:** shell programming · **Part B:** Unix API programming (C, POSIX system calls)
+**Delivery:** one public website on Render, a GitHub repo, a 10-slide SVIT deck, and one report (Word + PDF) for a team of 4.
+
+### Document map
+
+| File | Purpose | Feeds |
+|---|---|---|
+| [PRD.md](PRD.md) | Problem, users, the three screens, scenarios, success criteria | Report ch. 1–2 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System design, data flow, process model, files on disk | Report ch. 3 |
+| [PART_A_SHELL.md](PART_A_SHELL.md) | Every shell program: purpose, commands used, I/O, tests | Report Part A ch. 4 |
+| [PART_B_UNIX_API.md](PART_B_UNIX_API.md) | Every C program: system calls, flow, tests | Report Part B ch. 4 |
+| [API_CONTRACT.md](API_CONTRACT.md) | REST endpoints, SSE events, trace format | Gateway + frontend |
+| [DESIGN.md](DESIGN.md) | Visual system, motion, 3D, screen layouts | Frontend |
+| [SECURITY.md](SECURITY.md) | Public-link threats and controls | Gateway |
+| [DEPLOY_RENDER.md](DEPLOY_RENDER.md) | Docker + Render steps, demo-day checklist | Deploy |
+| [PPT_PLAN.md](PPT_PLAN.md) | 10 slides, content and visuals | Deck |
+| [VIVA_QA.md](VIVA_QA.md) | Likely examiner questions with answers | Presentation |
+| [REPORT_CASE_STUDY.md](REPORT_CASE_STUDY.md) | Final report in the college format (done last) | Word + PDF |
+
+### Repository layout (target)
+
+```
+triageos/
+├── shell/            Part A: *.sh + model/ + data/train.csv
+├── csrc/             Part B: *.c, ticket.h, Makefile
+├── server/           Node gateway (Express, SSE, scenario engine)
+├── web/              Vite + TypeScript + GSAP + Three.js frontend
+├── tests/            shell tests (bats-free plain sh), C tests, API smoke
+├── docs/             this folder
+├── Dockerfile        Debian slim: gcc build stage + node runtime
+└── render.yaml       Render blueprint (free web service)
+```
+
+## P1 · Foundations
+Status: VERIFIED · Depends: — · Paths: /, server/, csrc/Makefile, Dockerfile · Flags: testing · Evidence: tests/smoke.sh 6/6 against docker run triageos:p1; user=node, PID1=tini
+Objective: A repo that builds and runs one container locally on the Mac and on Linux.
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-101 | Repo skeleton, README, LICENSE (MIT), .gitignore, `git init` | VERIFIED | — | engineering/planning | — | — | — | Tree matches the layout above |
+| T-102 | Makefile builds all C with `-Wall -Wextra -Werror` on macOS clang and Linux gcc | VERIFIED | T-101 | engineering/architecture | — | — | `make test` | Zero warnings on both |
+| T-103 | Dockerfile (multi-stage) + `docker run -p 8080` serves a health page | VERIFIED | T-102 | engineering/release | non-root user | — | `curl /api/health` | 200 OK inside Docker on the Mac |
+
+## P2 · Part A: shell programs
+Status: PLANNED · Depends: P1 · Paths: shell/ · Flags: testing · Evidence: —
+Objective: Six POSIX `sh` programs plus a menu, portable across macOS and Debian. Spec: [PART_A_SHELL.md](PART_A_SHELL.md).
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-201 | `data/train.csv`: ~300 labelled synthetic complaints, 6 categories | PLANNED | — | — | no real data | — | row counts | ≥40 rows per category |
+| T-202 | `train.sh`: Naive Bayes word counts → `model/nb.tsv` | PLANNED | T-201 | — | — | — | hold-out accuracy printed | ≥85% on 20% hold-out |
+| T-203 | `triage.sh`: stdin text → `category severity priority team confidence reasons` | PLANNED | T-202 | — | stdin only, no eval | — | 12 fixture cases | All fixtures match |
+| T-204 | `submit_complaint.sh` (curl POST + pretty output) | PLANNED | P4 | — | — | — | against local server | Prints ticket ID + priority |
+| T-205 | `queue_report.sh` (awk/sort/uniq report from tickets log) | PLANNED | T-203 | — | — | — | fixture log | Counts equal fixture totals |
+| T-206 | `sla_monitor.sh` (overdue tickets, colour output) | PLANNED | T-205 | — | — | — | fixture with old timestamps | Lists exactly the breached IDs |
+| T-207 | `api_health.sh` (status + latency per endpoint) | PLANNED | P4 | — | — | — | local + Render | Table of codes and ms |
+| T-208 | `rush_hour.sh` (N parallel complaints with `&` and `wait`) | PLANNED | T-204 | — | respects rate limit | — | N=5 | 5 tickets, queue sorted by priority |
+| T-209 | `menu.sh` (case-driven menu over all programs) | PLANNED | T-204…T-208 | — | — | — | manual | Every option runs |
+
+## P3 · Part B: Unix API programs in C
+Status: PLANNED · Depends: P2 · Paths: csrc/ · Flags: testing · Evidence: —
+Objective: The C engine the gateway calls for every complaint. Spec: [PART_B_UNIX_API.md](PART_B_UNIX_API.md).
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-301 | `ticket.h` fixed-size record + `ticket_store.c` (open/lseek/read/write, `fcntl` record locks) | PLANNED | — | — | bounds checks | — | 100 concurrent writers | No corrupt records |
+| T-302 | `triage_worker.c`: pipe + fork + dup2 + execl(`triage.sh`) + waitpid; emits JSON trace | PLANNED | T-203, T-301 | — | stdin only | — | fixtures | Trace has every syscall step |
+| T-303 | `sla_daemon.c`: setitimer/SIGALRM loop, SIGUSR1 reload, SIGTERM clean exit, writes to FIFO | PLANNED | T-301 | — | — | — | short SLA fixture | Escalation event within 1 s of breach |
+| T-304 | `event_tail.c`: stat + lseek follow of `events.log` (tail -f in C) | PLANNED | — | — | — | — | append test | Streams new lines only |
+| T-305 | `ticketctl.c`: CLI to list/show/resolve (used in report screenshots) | PLANNED | T-301 | — | — | — | manual | Matches gateway view |
+
+## P4 · Gateway API (Node)
+Status: PLANNED · Depends: P3 · Paths: server/ · Flags: testing, security · Evidence: —
+Objective: REST + SSE over the C/shell engine, rooms for the shared link, scenario engine. Spec: [API_CONTRACT.md](API_CONTRACT.md).
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-401 | Express app, static web, `/api/health` | PLANNED | P1 | — | helmet-like headers | — | smoke | 200 |
+| T-402 | `POST /api/complaints` → `execFile(triage_worker)` with stdin; duplicate check by idempotency key | PLANNED | T-302 | — | D-006 | — | API test | Ticket + trace returned |
+| T-403 | Replies, resolve, customer reply, rating endpoints | PLANNED | T-402 | — | role per room | — | API test | Ticket lifecycle complete |
+| T-404 | SSE `/api/rooms/:room/stream` broadcasting trace, ticket and SLA events | PLANNED | T-402, T-303 | — | room isolation | — | 2 clients | Both receive events in order |
+| T-405 | Scenario engine: timeline of customer steps per scenario, speed, pause, step, reset | PLANNED | T-404 | media/demo | admin key | — | scenario test | Hero scenario runs end to end |
+| T-406 | Rooms: private room per visitor, shared `live` room, admin PIN for director controls | PLANNED | T-404 | — | PIN, rate limit | — | 2 rooms | No cross-room events |
+
+## P5 · Frontend: the three screens
+Status: IN_PROGRESS · Depends: P4 (can start on mocked SSE) · Paths: web/ · Flags: design, browser · Evidence: —
+Objective: An award-quality interactive demo. Spec: [PRD.md](PRD.md) + [DESIGN.md](DESIGN.md). Prototype artifact approved first.
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-501 | Design tokens, type, components, theme | READY_FOR_VERIFICATION | — | design | — | DESIGN.md | visual check | Matches prototype |
+| T-502 | Landing `/` with 3D triage core (Three.js) + Start demo + QR | PLANNED | T-501 | design | — | 3D hero | 60 fps on laptop | Loads < 3 s warm |
+| T-503 | Customer screen `/store`: Kova store, ghost cursor engine, typing, bank SMS toast | PLANNED | T-501 | media/demo | — | — | scenario playback | Hero scenario plays |
+| T-504 | API screen `/pipeline`: step rail, request/response JSON, syscall trace, live terminal | PLANNED | T-404 | — | no secrets shown | — | trace render | Every step lights in order |
+| T-505 | Desk screen `/desk`: queue sorted by priority, SLA rings, reply composer, director controls | PLANNED | T-403 | — | PIN gate | — | lifecycle | Resolve flows to customer |
+| T-506 | Stage `/stage` (projector: 3 panes) + Audience `/live` (phone form) | PLANNED | T-503…T-505 | — | rate limit | big type | projector check | Readable from 8 m |
+| T-507 | Offline replay mode from a recorded real run (JSON) | PLANNED | T-504 | — | — | — | network off | Full demo with no server |
+| T-508 | Reduced-motion, keyboard, mobile layouts | PLANNED | T-503…T-506 | — | — | a11y | browser check | No layout break at 360 px |
+
+## P6 · Deploy
+Status: PLANNED · Depends: P5 · Paths: Dockerfile, render.yaml · Flags: release · Evidence: —
+Objective: Public URL on Render free tier. Steps: [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-601 | Push to GitHub, connect Render blueprint | PLANNED | P5 | engineering/release | env secrets | — | — | Build green |
+| T-602 | `api_health.sh` against the public URL | PLANNED | T-601 | — | — | — | script | All 200 |
+| T-603 | Record offline replay file from the live server | PLANNED | T-601 | — | — | — | — | Replay matches live |
+
+## P7 · Verification and rehearsal
+Status: PLANNED · Depends: P6 · Paths: tests/ · Flags: testing, browser · Evidence: —
+Objective: Evidence for every claim in the report and a clean 6-minute demo.
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-701 | `make test` (shell fixtures, C tests, API smoke) green | PLANNED | P6 | — | — | — | all | 0 failures |
+| T-702 | Browser check of all routes at 1440 / 720 / 390 px | PLANNED | P6 | — | — | — | browser | No console errors |
+| T-703 | Terminal + website screenshots for the report (named per section) | PLANNED | T-701 | — | — | — | — | `docs/screens/` complete |
+| T-704 | Two timed rehearsals, including Wi-Fi-off fallback | PLANNED | T-702 | media/demo | — | — | — | Under 7 min each |
+
+## P8 · Presentation (10 slides, SVIT)
+Status: PLANNED · Depends: P7 · Paths: deliverables/ · Flags: design · Evidence: —
+Objective: Deck per [PPT_PLAN.md](PPT_PLAN.md). Needs VTU + SVIT logos from the team.
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-801 | Build the 10-slide `.pptx` with real screenshots and QR | PLANNED | T-703 | design | — | PPT_PLAN | open in PowerPoint + Keynote | 10 slides, no overflow |
+
+## P9 · Report / case study (last)
+Status: PLANNED · Depends: P7 · Paths: deliverables/ · Flags: docs · Evidence: —
+Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPORT_CASE_STUDY.md](REPORT_CASE_STUDY.md).
+
+| ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
+|---|---|---|---|---|---|---|---|---|
+| T-901 | Front sheet + certificate (4 name/USN placeholders) | PLANNED | — | — | — | college format | — | Matches given PDF |
+| T-902 | Part A chapters 1–6, Part B chapters 1–6 | PLANNED | T-703 | — | — | TNR 12 / 1.5 | — | All 12 sections present |
+| T-903 | Export `.docx` and `.pdf`, page numbers + header/footer | PLANNED | T-902 | — | — | — | open both | Fonts and margins as specified |
+
+## Change history
+
+| Date | Change |
+|---|---|
+| 2026-12-10 | Plan created: 9 phases, decisions D-001…D-006 |
+| 2026-12-10 | Prototype v2: animated API calls, refund API (`POST /api/payments/refund`), outbound delivery flow, customer mood |
+| 2026-12-10 | P1 done: clang + gcc `-Werror` build, gateway health/static with traversal + malformed-URL guards, Docker (non-root, tini) smoke 6/6 |
+| 2026-12-10 | T-501: PLANNED → IN_PROGRESS |
+| 2026-12-10 | P5: PLANNED → IN_PROGRESS (roll-up from T-501) |
+| 2026-12-10 | T-501: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-101: PLANNED → IN_PROGRESS |
+| 2026-12-10 | P1: PLANNED → IN_PROGRESS (roll-up from T-101) |
+| 2026-12-10 | T-101: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-102: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-102: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-103: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-103: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | P1: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-101: READY_FOR_VERIFICATION → VERIFIED (evidence: repo tree, LICENSE, .gitignore, git init main) |
+| 2026-12-10 | T-102: READY_FOR_VERIFICATION → VERIFIED (evidence: make -C csrc test: clang 21 and gcc (Docker build stage) with -Werror, test_ticket ok 512B) |
+| 2026-12-10 | T-103: READY_FOR_VERIFICATION → VERIFIED (evidence: tests/smoke.sh 6/6 against docker run triageos:p1; user=node, PID1=tini) |
+| 2026-12-10 | P1: READY_FOR_VERIFICATION → VERIFIED (roll-up from T-103) |

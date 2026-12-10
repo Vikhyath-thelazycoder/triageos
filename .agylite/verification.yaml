@@ -1,0 +1,14 @@
+schema_version: 1
+results:
+- task: T-101
+  result: VERIFIED
+  evidence: repo tree, LICENSE, .gitignore, git init main
+  at: '2026-12-10T12:58:01+00:00'
+- task: T-102
+  result: VERIFIED
+  evidence: 'make -C csrc test: clang 21 and gcc (Docker build stage) with -Werror, test_ticket ok 512B'
+  at: '2026-12-10T12:58:01+00:00'
+- task: T-103
+  result: VERIFIED
+  evidence: tests/smoke.sh 6/6 against docker run triageos:p1; user=node, PID1=tini
+  at: '2026-12-10T12:58:01+00:00'

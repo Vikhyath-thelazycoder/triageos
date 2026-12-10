@@ -1,0 +1,75 @@
+schema_version: 1
+decisions:
+- decision_id: D-001
+  date: '2026-12-10'
+  kind: architecture
+  topic: Part B meaning
+  decision: Part B uses POSIX system-call APIs in C (fork/exec/pipe/fcntl/lseek/signals/FIFO) as the real engine behind the
+    web API
+  reason: BCS515C 'API programming' means Unix APIs; the web demo must run on the course's code
+  alternatives:
+  - Web-only REST API
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-002
+  date: '2026-12-10'
+  kind: architecture
+  topic: Hosting
+  decision: 'One Docker web service on Render free tier (Debian): Node gateway + compiled C + shell scripts; flat-file storage
+    on ephemeral disk'
+  reason: User has no budget; Render runs real Unix binaries; demo data may reset on sleep
+  alternatives:
+  - Vercel + Supabase (cannot run C/shell)
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-003
+  date: '2026-12-10'
+  kind: architecture
+  topic: Classifier
+  decision: Multinomial Naive Bayes trained and run in awk, plus rule-based severity boosters and a category x severity priority
+    matrix
+  reason: Honest, explainable ML that lives inside Part A shell code
+  alternatives:
+  - scikit-learn model
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-004
+  date: '2026-12-10'
+  kind: architecture
+  topic: Frontend stack
+  decision: Vite + vanilla TypeScript + GSAP + Three.js; live updates over Server-Sent Events
+  reason: Smallest stack that delivers 3D and motion; SSE is one-way and works on Render
+  alternatives:
+  - React + WebSocket
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-005
+  date: '2026-12-10'
+  kind: design
+  topic: Names
+  decision: Product name TriageOS; fictional store Kova; academic title Complaint Prioritization API
+  reason: Fictional brand avoids copying real stores; OS name ties to Unix
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-006
+  date: '2026-12-10'
+  kind: security
+  topic: Untrusted input to shell
+  decision: Complaint text reaches scripts only via stdin, never argv or eval; length limits, per-IP rate limit, room isolation
+  reason: Public link runs shell commands on the server
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
