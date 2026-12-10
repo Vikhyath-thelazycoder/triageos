@@ -7,16 +7,16 @@ project:
 stack: []
 plan:
   path: docs/IMPLEMENTATION_PLAN.md
-  current_phase: P2
+  current_phase: P5
 answers: {}
 verification:
   mode: tests-and-browser
   browser_verification: enabled
   simulator_recording_loop: disabled
   last: &id001
-    task: T-304
+    task: P3
     result: VERIFIED
-    evidence: TB-8 exactly 3 appended lines (old skipped), TB-8b follows truncation
-    at: '2026-12-10T17:45:46+00:00'
+    evidence: all tasks VERIFIED; make test macOS + Debian
+    at: '2026-12-10T17:58:09+00:00'
   last_task: *id001
-updated: '2026-12-10T17:46:02+00:00'
+updated: '2026-12-10T17:58:09+00:00'

@@ -78,7 +78,7 @@ Exit codes: 0 ok, 2 classifier failed (`WEXITSTATUS`), 3 storage error. The trac
 
 ### B5 · `ticketctl.c`: admin CLI
 
-`ticketctl [-j] [-r room] list | --tsv | show ID | resolve ID | reply ID | refund ID` over `ticket_store`. `-j` prints JSON (for the gateway), `--tsv` prints the header row Part A's `queue_report.sh` and `sla_monitor.sh` read. Uses `getopt`, `strftime`, `localtime_r`. Exit 0 ok, 1 usage, 2 no such ticket, 3 storage error. Gives clean terminal screenshots for the report.
+`ticketctl [-j] [-r room] list | --tsv | show ID | resolve ID | reply ID | refund ID | priority ID Pn | resolve-all` over `ticket_store`. `-j` prints JSON (the gateway reads every ticket this way), `--tsv` prints the header row Part A's `queue_report.sh` and `sla_monitor.sh` read. `-r room` is checked inside `store_update`'s write lock, so a ticket of another room is "no such ticket" (room isolation in C). `resolve-all` (needs `-r`) is the gateway's room reset. Uses `getopt`, `strftime`, `localtime_r`. Exit 0 ok, 1 usage, 2 no such ticket, 3 storage error, 4 already done (a second refund is refused with this). Gives clean terminal screenshots for the report.
 
 ## Test cases (fill "Actual" during P7)
 
@@ -93,6 +93,9 @@ Exit codes: 0 ok, 2 classifier failed (`WEXITSTATUS`), 3 storage error. The trac
 | TB-7 | sla_daemon | `kill -TERM` | exit 0, FIFO closed | pass: exit 0, FIFO reader gets EOF |
 | TB-8 | event_tail | append 3 lines | exactly 3 lines printed | pass: exactly 3 (+ TB-8b follows truncation) |
 | TB-9 | ticketctl | resolve 4 | record 4 resolved timestamp set | pass: `resolved` set, logged; `queue_report.sh` reads `--tsv` |
+| TB-10 | ticketctl | `-r` other room: show / resolve | exit 2, record unchanged | pass |
+| TB-11 | ticketctl | refund twice; `priority ID P0` | exit 0 then 4; priority P0 | pass |
+| TB-12 | ticketctl | `-r rush resolve-all` | that room closed, others open | pass |
 
 ## System calls used (report table)
 

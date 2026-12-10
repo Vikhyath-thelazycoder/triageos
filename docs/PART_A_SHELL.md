@@ -90,11 +90,11 @@ Run: `make test` or `sh tests/test_shell.sh`. Results 2026-12-10: **12/12 pass**
 | TA-3 | triage.sh | S6 text + 9 more in `tests/fixtures/triage_cases.tsv` | Feedback, Low, P4 | 12/12 pass |
 | TA-4 | triage.sh | empty stdin | exit 1, "no text" | pass |
 | TA-5 | train.sh | train.csv | accuracy ≥ 85% | 95.3% |
-| TA-6 | submit_complaint.sh | text with `"quotes"`, `\`, newline | valid JSON, 201 | JSON valid; 201 pending P4 (404 handled, exit 3) |
+| TA-6 | submit_complaint.sh | text with `"quotes"`, `\`, newline | valid JSON, 201 | pass: JSON valid; 201 created, 200 duplicate, 422 → exit 3 |
 | TA-7 | queue_report.sh | fixture of 10 tickets | counts match | pass |
 | TA-8 | sla_monitor.sh | 2 overdue fixtures | lists both | pass (+1 due soon, exit 4) |
 | TA-9 | api_health.sh | server down / up | exit ≠ 0, ✘ rows | pass both ways |
-| TA-10 | rush_hour.sh | N=6 (`-l`) | 6 tickets, sorted P0 → P4 | pass; API mode pending P4 |
+| TA-10 | rush_hour.sh | N=6 (`-l`) | 6 tickets, sorted P0 → P4 | pass; API mode (6 parallel `curl`) pass |
 
 ## Commands used (report table)
 

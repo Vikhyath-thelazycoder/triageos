@@ -51,7 +51,7 @@ Objective: A repo that builds and runs one container locally on the Mac and on L
 | T-103 | Dockerfile (multi-stage) + `docker run -p 8080` serves a health page | VERIFIED | T-102 | engineering/release | non-root user | — | `curl /api/health` | 200 OK inside Docker on the Mac |
 
 ## P2 · Part A: shell programs
-Status: PARTIALLY_COMPLETE · Depends: P1 · Paths: shell/ · Flags: testing · Evidence: —
+Status: VERIFIED · Depends: P1 · Paths: shell/ · Flags: testing · Evidence: all tasks VERIFIED; make test macOS + Debian
 Objective: Six POSIX `sh` programs plus a menu, portable across macOS and Debian. Spec: [PART_A_SHELL.md](PART_A_SHELL.md).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
@@ -59,15 +59,15 @@ Objective: Six POSIX `sh` programs plus a menu, portable across macOS and Debian
 | T-201 | `data/train.csv`: ~300 labelled synthetic complaints, 6 categories | VERIFIED | — | — | no real data | — | row counts | ≥40 rows per category |
 | T-202 | `train.sh`: Naive Bayes word counts → `model/nb.tsv` | VERIFIED | T-201 | — | — | — | hold-out accuracy printed | ≥85% on 20% hold-out |
 | T-203 | `triage.sh`: stdin text → `category severity priority team confidence reasons` | VERIFIED | T-202 | — | stdin only, no eval | — | 12 fixture cases | All fixtures match |
-| T-204 | `submit_complaint.sh` (curl POST + pretty output) | PARTIALLY_COMPLETE | P4 | — | — | — | against local server | Prints ticket ID + priority |
+| T-204 | `submit_complaint.sh` (curl POST + pretty output) | VERIFIED | P4 | — | — | — | against local server | Prints ticket ID + priority |
 | T-205 | `queue_report.sh` (awk/sort/uniq report from tickets log) | VERIFIED | T-203 | — | — | — | fixture log | Counts equal fixture totals |
 | T-206 | `sla_monitor.sh` (overdue tickets, colour output) | VERIFIED | T-205 | — | — | — | fixture with old timestamps | Lists exactly the breached IDs |
 | T-207 | `api_health.sh` (status + latency per endpoint) | VERIFIED | P4 | — | — | — | local + Render | Table of codes and ms |
-| T-208 | `rush_hour.sh` (N parallel complaints with `&` and `wait`) | PARTIALLY_COMPLETE | T-204 | — | respects rate limit | — | N=5 | 5 tickets, queue sorted by priority |
+| T-208 | `rush_hour.sh` (N parallel complaints with `&` and `wait`) | VERIFIED | T-204 | — | respects rate limit | — | N=5 | 5 tickets, queue sorted by priority |
 | T-209 | `menu.sh` (case-driven menu over all programs) | VERIFIED | T-204…T-208 | — | — | — | manual | Every option runs |
 
 ## P3 · Part B: Unix API programs in C
-Status: PARTIALLY_COMPLETE · Depends: P2 · Paths: csrc/ · Flags: testing · Evidence: —
+Status: VERIFIED · Depends: P2 · Paths: csrc/ · Flags: testing · Evidence: all tasks VERIFIED; make test macOS + Debian
 Objective: The C engine the gateway calls for every complaint. Spec: [PART_B_UNIX_API.md](PART_B_UNIX_API.md).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
@@ -76,20 +76,20 @@ Objective: The C engine the gateway calls for every complaint. Spec: [PART_B_UNI
 | T-302 | `triage_worker.c`: pipe + fork + dup2 + execl(`triage.sh`) + waitpid; emits JSON trace | VERIFIED | T-203, T-301 | — | stdin only | — | fixtures | Trace has every syscall step |
 | T-303 | `sla_daemon.c`: setitimer/SIGALRM loop, SIGUSR1 reload, SIGTERM clean exit, writes to FIFO | VERIFIED | T-301 | — | — | — | short SLA fixture | Escalation event within 1 s of breach |
 | T-304 | `event_tail.c`: stat + lseek follow of `events.log` (tail -f in C) | VERIFIED | — | — | — | — | append test | Streams new lines only |
-| T-305 | `ticketctl.c`: CLI to list/show/resolve (used in report screenshots) | READY_FOR_VERIFICATION | T-301 | — | — | — | manual | Matches gateway view |
+| T-305 | `ticketctl.c`: CLI to list/show/resolve (used in report screenshots) | VERIFIED | T-301 | — | — | — | manual | Matches gateway view |
 
 ## P4 · Gateway API (Node)
-Status: PLANNED · Depends: P3 · Paths: server/ · Flags: testing, security · Evidence: —
+Status: VERIFIED · Depends: P3 · Paths: server/ · Flags: testing, security · Evidence: api.test: no cross-room events/reads/writes (also ticketctl -r in C, TB-10); live PIN required for desk/director; 5 wrong PINs -> 429
 Objective: REST + SSE over the C/shell engine, rooms for the shared link, scenario engine. Spec: [API_CONTRACT.md](API_CONTRACT.md).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-401 | Express app, static web, `/api/health` | PLANNED | P1 | — | helmet-like headers | — | smoke | 200 |
-| T-402 | `POST /api/complaints` → `execFile(triage_worker)` with stdin; duplicate check by idempotency key | PLANNED | T-302 | — | D-006 | — | API test | Ticket + trace returned |
-| T-403 | Replies, resolve, customer reply, rating endpoints | PLANNED | T-402 | — | role per room | — | API test | Ticket lifecycle complete |
-| T-404 | SSE `/api/rooms/:room/stream` broadcasting trace, ticket and SLA events | PLANNED | T-402, T-303 | — | room isolation | — | 2 clients | Both receive events in order |
-| T-405 | Scenario engine: timeline of customer steps per scenario, speed, pause, step, reset | PLANNED | T-404 | media/demo | admin key | — | scenario test | Hero scenario runs end to end |
-| T-406 | Rooms: private room per visitor, shared `live` room, admin PIN for director controls | PLANNED | T-404 | — | PIN, rate limit | — | 2 rooms | No cross-room events |
+| T-401 | Express app, static web, `/api/health` | VERIFIED | P1 | — | helmet-like headers | — | smoke | 200 |
+| T-402 | `POST /api/complaints` → `execFile(triage_worker)` with stdin; duplicate check by idempotency key | VERIFIED | T-302 | — | D-006 | — | API test | Ticket + trace returned |
+| T-403 | Replies, resolve, customer reply, rating endpoints | VERIFIED | T-402 | — | role per room | — | API test | Ticket lifecycle complete |
+| T-404 | SSE `/api/rooms/:room/stream` broadcasting trace, ticket and SLA events | VERIFIED | T-402, T-303 | — | room isolation | — | 2 clients | Both receive events in order |
+| T-405 | Scenario engine: timeline of customer steps per scenario, speed, pause, step, reset | VERIFIED | T-404 | media/demo | admin key | — | scenario test | Hero scenario runs end to end |
+| T-406 | Rooms: private room per visitor, shared `live` room, admin PIN for director controls | VERIFIED | T-404 | — | PIN, rate limit | — | 2 rooms | No cross-room events |
 
 ## P5 · Frontend: the three screens
 Status: IN_PROGRESS · Depends: P4 (can start on mocked SSE) · Paths: web/ · Flags: design, browser · Evidence: —
@@ -151,6 +151,7 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 |---|---|
 | 2026-12-10 | Plan created: 9 phases, decisions D-001…D-006 |
 | 2026-12-10 | Prototype v2: animated API calls, refund API (`POST /api/payments/refund`), outbound delivery flow, customer mood |
+| 2026-12-10 | P4: gateway on `node:http` (D-007), REST + SSE + scenario engine + rooms; `ticketctl` gains `-r` room check, exit 4, `priority`, `resolve-all`; API 14/14, engine 19/19, shell 15/15 (T-204/T-208 API mode done) on macOS and Debian Node 20; Docker image uid 1000 under tini |
 | 2026-12-10 | P3: store + 4 C programs; TB-1…TB-9 16/16 on macOS clang and Debian gcc `-Werror`; Docker build runs `make test`; T-305 "matches gateway view" waits for P4 |
 | 2026-12-10 | P2: 8 shell programs + gen_data.sh; NB in awk 95.3% hold-out; 12/12 shell tests on macOS, gawk, mawk; T-204/T-208 API mode waits for P4 |
 | 2026-12-10 | P1 done: clang + gcc `-Werror` build, gateway health/static with traversal + malformed-URL guards, Docker (non-root, tini) smoke 6/6 |
@@ -212,3 +213,38 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-10 | T-303: READY_FOR_VERIFICATION → VERIFIED (evidence: TB-5 escalation on FIFO <=3 s, once only; TB-6 USR1 reload logged; TB-7 TERM exit 0 + reader EOF) |
 | 2026-12-10 | T-304: READY_FOR_VERIFICATION → VERIFIED (evidence: TB-8 exactly 3 appended lines (old skipped), TB-8b follows truncation) |
 | 2026-12-10 | P3: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-10 | P4: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-401: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-401: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-402: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-402: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-403: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-403: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-404: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-404: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-405: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-405: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-406: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-406: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-401: READY_FOR_VERIFICATION → VERIFIED (evidence: api.test T-401 health daemon=running + CSP/nosniff; smoke 6/6; docker image healthy, uid 1000, SIGTERM exit 0) |
+| 2026-12-10 | T-402: READY_FOR_VERIFICATION → VERIFIED (evidence: api.test: 201 ticket+16-step trace, Idempotency-Key + 60 s text dedupe -> 200, 10 error cases with code/message/request_id; per-IP 10/min -> 429) |
+| 2026-12-10 | T-403: READY_FOR_VERIFICATION → VERIFIED (evidence: api.test lifecycle: reply sets first_reply, customer reply, refund once (409 second, key replay), priority override needs reason, resolve, rating after resolve) |
+| 2026-12-10 | T-404: READY_FOR_VERIFICATION → VERIFIED (evidence: api.test: 2 clients same order; escalation SIGALRM->FIFO->ticket.escalated; event_tail log lines per room; Last-Event-ID replay) |
+| 2026-12-10 | T-405: READY_FOR_VERIFICATION → VERIFIED (evidence: api.test: hero end to end (7 moods, rating 5, refunded), pause/step/resume/stop, rush-hour 6 sorted P0..P4, reset) |
+| 2026-12-10 | T-406: READY_FOR_VERIFICATION → VERIFIED (evidence: api.test: no cross-room events/reads/writes (also ticketctl -r in C, TB-10); live PIN required for desk/director; 5 wrong PINs -> 429) |
+| 2026-12-10 | P4: IN_PROGRESS → VERIFIED (roll-up from T-406) |
+| 2026-12-10 | T-204: PARTIALLY_COMPLETE → IN_PROGRESS |
+| 2026-12-10 | T-204: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-204: READY_FOR_VERIFICATION → VERIFIED (evidence: test_shell TA-6/6b/6c + TA-10b against the real gateway (201, 200 duplicate, 422 exit 3; 6 parallel sorted P0..P4)) |
+| 2026-12-10 | T-208: PARTIALLY_COMPLETE → IN_PROGRESS |
+| 2026-12-10 | T-208: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-208: READY_FOR_VERIFICATION → VERIFIED (evidence: test_shell TA-6/6b/6c + TA-10b against the real gateway (201, 200 duplicate, 422 exit 3; 6 parallel sorted P0..P4)) |
+| 2026-12-10 | P2: PARTIALLY_COMPLETE → VERIFIED (roll-up from T-208) |
+| 2026-12-10 | T-305: READY_FOR_VERIFICATION → VERIFIED (evidence: gateway reads every ticket via ticketctl -j (show/list) and merges chat fields; api.test GET/PATCH match; TB-9..12) |
+| 2026-12-10 | P3: PARTIALLY_COMPLETE → VERIFIED (roll-up from T-305) |
+| 2026-12-10 | P2: VERIFIED → IN_PROGRESS |
+| 2026-12-10 | P2: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | P2: READY_FOR_VERIFICATION → VERIFIED (evidence: all tasks VERIFIED; make test macOS + Debian) |
+| 2026-12-10 | P3: VERIFIED → IN_PROGRESS |
+| 2026-12-10 | P3: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | P3: READY_FOR_VERIFICATION → VERIFIED (evidence: all tasks VERIFIED; make test macOS + Debian) |

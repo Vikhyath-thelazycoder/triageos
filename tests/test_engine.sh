@@ -75,6 +75,22 @@ t "TB-9b missing id exit 2; queue_report.sh reads ticketctl --tsv" \
 grep -q "	ticket.resolve	4	" "$DATA_DIR/events.log"
 t "TB-9c resolve is logged to events.log" '[ $? = 0 ]'
 
+# TB-10..12 (P4 additions) room check under the lock, "already" exit 4, priority override, resolve-all
+id5=$($B/ticketctl --tsv | awk -F'\t' '$2 == "rush" && $6 == 0 { print $1; exit }')
+$B/ticketctl -r live resolve "$id5" 2>/dev/null; rc1=$?
+$B/ticketctl -r live show "$id5" >/dev/null 2>&1; rc2=$?
+st=$($B/ticketctl -j show "$id5" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).status)')
+t "TB-10 ticketctl -r other-room cannot see or change a ticket (exit 2)" '[ $rc1 = 2 ] && [ $rc2 = 2 ] && [ "$st" = open ]' "rc1=$rc1 rc2=$rc2 status=$st"
+$B/ticketctl -r rush refund "$id5" >/dev/null; rc1=$?
+$B/ticketctl -r rush refund "$id5" >/dev/null; rc2=$?
+$B/ticketctl -r rush priority "$id5" P0 >/dev/null; rc3=$?
+$B/ticketctl -r rush priority "$id5" P9 >/dev/null 2>&1; rc4=$?
+pr=$($B/ticketctl -j show "$id5" | node -e 'const t=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(t.priority+" "+t.refunded)')
+t "TB-11 refund twice -> 0 then 4 (already); priority override; bad priority is usage" '[ $rc1 = 0 ] && [ $rc2 = 4 ] && [ $rc3 = 0 ] && [ $rc4 = 1 ] && [ "$pr" = "P0 true" ]' "$rc1 $rc2 $rc3 $rc4 $pr"
+out=$($B/ticketctl -r rush resolve-all); left=$($B/ticketctl -r rush --tsv | awk -F'\t' 'NR > 1 && $6 == 0' | wc -l | tr -d ' ')
+others=$($B/ticketctl --tsv | awk -F'\t' 'NR > 1 && $2 != "rush" && $6 == 0' | wc -l | tr -d ' ')
+t "TB-12 resolve-all closes one room only: $out" '[ "$left" = 0 ] && [ "$others" -gt 0 ]' "left=$left others=$others"
+
 # TB-5..7 sla_daemon: a ticket due in 2 s is escalated on the FIFO; USR1 reloads; TERM exits 0
 printf 'P0 2\nP1 2\nP2 2\nP3 2\nP4 2\n' > "$DATA_DIR/sla.tsv"
 out=$(printf 'the product is a bit slow to load, otherwise fine\n' | $B/triage_worker slatest)

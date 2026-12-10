@@ -1,10 +1,10 @@
 schema_version: 1
 plan_path: docs/IMPLEMENTATION_PLAN.md
-plan_sha256: c2e064832a3cf733d9814c55fe86ecc6707315eb5a572a18b64d094b886daed4
-plan_size: 17500
-plan_mtime_ns: 1796924762049447325
-built: '2026-12-10T17:46:02+00:00'
-current_phase: P2
+plan_sha256: 176c5af2c3aa3148b15d9a35253e05fbd822d6082f08509d6901fb361000eef4
+plan_size: 21522
+plan_mtime_ns: 1796925489877077099
+built: '2026-12-10T17:58:09+00:00'
+current_phase: P5
 phases:
 - phase_id: P1
   phase_name: Foundations
@@ -37,11 +37,9 @@ phases:
     end: 3416
 - phase_id: P2
   phase_name: 'Part A: shell programs'
-  status: PARTIALLY_COMPLETE
+  status: VERIFIED
   objective: 'Six POSIX `sh` programs plus a menu, portable across macOS and Debian. Spec: [PART_A_SHELL.md](PART_A_SHELL.md).'
-  active_tasks:
-  - T-204
-  - T-208
+  active_tasks: []
   tasks:
   - id: T-201
     title: '`data/train.csv`: ~300 labelled synthetic complaints, 6 categories'
@@ -54,7 +52,7 @@ phases:
     status: VERIFIED
   - id: T-204
     title: '`submit_complaint.sh` (curl POST + pretty output)'
-    status: PARTIALLY_COMPLETE
+    status: VERIFIED
   - id: T-205
     title: '`queue_report.sh` (awk/sort/uniq report from tickets log)'
     status: VERIFIED
@@ -66,7 +64,7 @@ phases:
     status: VERIFIED
   - id: T-208
     title: '`rush_hour.sh` (N parallel complaints with `&` and `wait`)'
-    status: PARTIALLY_COMPLETE
+    status: VERIFIED
   - id: T-209
     title: '`menu.sh` (case-driven menu over all programs)'
     status: VERIFIED
@@ -78,16 +76,15 @@ phases:
   design_flags: false
   testing_flags: true
   last_updated: null
-  evidence_pointer: null
+  evidence_pointer: all tasks VERIFIED; make test macOS + Debian
   section:
     start: 3416
-    end: 5153
+    end: 5166
 - phase_id: P3
   phase_name: 'Part B: Unix API programs in C'
-  status: PARTIALLY_COMPLETE
+  status: VERIFIED
   objective: 'The C engine the gateway calls for every complaint. Spec: [PART_B_UNIX_API.md](PART_B_UNIX_API.md).'
-  active_tasks:
-  - T-305
+  active_tasks: []
   tasks:
   - id: T-301
     title: '`ticket.h` fixed-size record + `ticket_store.c` (open/lseek/read/write, `fcntl` record locks)'
@@ -103,7 +100,7 @@ phases:
     status: VERIFIED
   - id: T-305
     title: '`ticketctl.c`: CLI to list/show/resolve (used in report screenshots)'
-    status: READY_FOR_VERIFICATION
+    status: VERIFIED
   dependencies:
   - P2
   affected_paths:
@@ -112,34 +109,34 @@ phases:
   design_flags: false
   testing_flags: true
   last_updated: null
-  evidence_pointer: null
+  evidence_pointer: all tasks VERIFIED; make test macOS + Debian
   section:
-    start: 5153
-    end: 6397
+    start: 5166
+    end: 6429
 - phase_id: P4
   phase_name: Gateway API (Node)
-  status: PLANNED
+  status: VERIFIED
   objective: 'REST + SSE over the C/shell engine, rooms for the shared link, scenario engine. Spec: [API_CONTRACT.md](API_CONTRACT.md).'
   active_tasks: []
   tasks:
   - id: T-401
     title: Express app, static web, `/api/health`
-    status: PLANNED
+    status: VERIFIED
   - id: T-402
     title: '`POST /api/complaints` → `execFile(triage_worker)` with stdin; duplicate check by idempotency key'
-    status: PLANNED
+    status: VERIFIED
   - id: T-403
     title: Replies, resolve, customer reply, rating endpoints
-    status: PLANNED
+    status: VERIFIED
   - id: T-404
     title: SSE `/api/rooms/:room/stream` broadcasting trace, ticket and SLA events
-    status: PLANNED
+    status: VERIFIED
   - id: T-405
     title: 'Scenario engine: timeline of customer steps per scenario, speed, pause, step, reset'
-    status: PLANNED
+    status: VERIFIED
   - id: T-406
     title: 'Rooms: private room per visitor, shared `live` room, admin PIN for director controls'
-    status: PLANNED
+    status: VERIFIED
   dependencies:
   - P3
   affected_paths:
@@ -148,10 +145,11 @@ phases:
   design_flags: false
   testing_flags: true
   last_updated: null
-  evidence_pointer: null
+  evidence_pointer: 'api.test: no cross-room events/reads/writes (also ticketctl -r in C, TB-10); live PIN required for desk/director;
+    5 wrong PINs -> 429'
   section:
-    start: 6397
-    end: 7753
+    start: 6429
+    end: 7924
 - phase_id: P5
   phase_name: 'Frontend: the three screens'
   status: IN_PROGRESS
@@ -194,8 +192,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 7753
-    end: 9440
+    start: 7924
+    end: 9611
 - phase_id: P6
   phase_name: Deploy
   status: PLANNED
@@ -222,8 +220,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 9440
-    end: 10110
+    start: 9611
+    end: 10281
 - phase_id: P7
   phase_name: Verification and rehearsal
   status: PLANNED
@@ -252,8 +250,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 10110
-    end: 10936
+    start: 10281
+    end: 11107
 - phase_id: P8
   phase_name: Presentation (10 slides, SVIT)
   status: PLANNED
@@ -273,8 +271,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 10936
-    end: 11441
+    start: 11107
+    end: 11612
 - phase_id: P9
   phase_name: Report / case study (last)
   status: PLANNED
@@ -300,5 +298,5 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11441
-    end: 12203
+    start: 11612
+    end: 12374

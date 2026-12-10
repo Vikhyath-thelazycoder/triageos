@@ -76,13 +76,23 @@ t "TA-10 rush_hour.sh -l runs 6 jobs and sorts: $order" '[ $rc = 0 ] && [ "$orde
 # TA-9 api_health: down server fails, live server passes
 sh $S/api_health.sh -u http://127.0.0.1:1 >/dev/null 2>&1; rc=$?
 t "TA-9 api_health.sh against a dead server exits 5" '[ $rc = 5 ]'
-PORT=18081 PUBLIC_DIR=prototype node server/index.js >/dev/null 2>&1 & PID=$!
+DATA_DIR="$TMP/data" PORT=18081 PUBLIC_DIR=prototype node server/index.js >/dev/null 2>&1 & PID=$!
 i=0; until curl -fs http://127.0.0.1:18081/api/health >/dev/null 2>&1 || [ $i -gt 50 ]; do i=$((i + 1)); sleep 0.1; done
 t "TA-9 api_health.sh against the live gateway passes" 'sh $S/api_health.sh -u http://127.0.0.1:18081 >/dev/null'
 
-# submit against a server without /api/complaints yet: clean 4xx handling (full test in P4)
-sh $S/submit_complaint.sh -u http://127.0.0.1:18081 "charged twice for my order" >/dev/null 2>"$TMP/err"; rc=$?
-t "TA-6b submit_complaint.sh reports a rejected request with exit 3" '[ $rc = 3 ] && grep -q "rejected (404)" "$TMP/err"' "$(cat "$TMP/err")"
+# TA-6 against the real API: 201 created, 200 duplicate, 4xx rejected with exit 3
+U=http://127.0.0.1:18081
+out=$(sh $S/submit_complaint.sh -u $U -o KV-20931 -c "Riya Sharma" 'I was charged twice for order KV-20931, "Rs 4,998" \ gone'); rc=$?
+t "TA-6 submit_complaint.sh -> 201, payment P1" '[ $rc = 0 ] && printf "%s" "$out" | grep -Eq "^ticket TKT-[0-9]+ +priority P1 +team Billing .*\(201,"' "$out"
+out=$(sh $S/submit_complaint.sh -u $U -o KV-20931 -c "Riya Sharma" 'I was charged twice for order KV-20931, "Rs 4,998" \ gone'); rc=$?
+t "TA-6c same text again -> 200 duplicate" '[ $rc = 0 ] && printf "%s" "$out" | grep -q "(200,"' "$out"
+sh $S/submit_complaint.sh -u $U "too short" >/dev/null 2>"$TMP/err"; rc=$?
+t "TA-6b submit_complaint.sh reports a rejected request with exit 3" '[ $rc = 3 ] && grep -q "rejected (422)" "$TMP/err"' "$(cat "$TMP/err")"
+
+# TA-10 rush hour through the API: 6 parallel curl jobs, queue sorted P0 first
+rush=$(sh $S/rush_hour.sh -n 6 -u $U 2>&1); rc=$?
+order=$(printf '%s\n' "$rush" | grep '^  #' | grep -Eo 'P[0-4]' | tr '\n' ' ')
+t "TA-10b rush_hour.sh via API: 6 tickets sorted: $order" '[ $rc = 0 ] && [ "$order" = "P0 P1 P2 P2 P3 P4 " ]' "$rush"
 
 echo
 echo "shell tests: $pass passed, $fail failed"

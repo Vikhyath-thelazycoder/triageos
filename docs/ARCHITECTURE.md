@@ -83,7 +83,7 @@ Messages and replies live in gateway memory per room (they are chat, not engine 
 
 ## 5. Rooms and the shared link
 
-- Visiting `/` creates a private room id (8 chars) kept in `sessionStorage`; all SSE and writes are scoped to it.
+- Visiting `/` creates a private room id (10 chars, `POST /api/rooms`) kept in `sessionStorage`; all SSE and writes are scoped to it.
 - `live` is the shared presentation room. Director controls there need the admin PIN (env `ADMIN_PIN`).
 - Rooms idle for 30 min are dropped from memory; their records are skipped by the daemon.
 

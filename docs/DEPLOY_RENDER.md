@@ -34,6 +34,8 @@ services:
     envVars:
       - key: ADMIN_PIN
         sync: false
+      - key: TRUST_PROXY        # rate limits use the client IP Render's proxy appends
+        value: "1"
 ```
 
 ## Steps

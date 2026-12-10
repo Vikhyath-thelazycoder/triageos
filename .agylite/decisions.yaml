@@ -73,3 +73,16 @@ decisions:
   supersedes: null
   status: ACTIVE
   tags: []
+- decision_id: D-007
+  date: '2026-12-10'
+  kind: architecture
+  topic: Gateway framework
+  decision: Gateway uses node:http with a small regex router; no Express, zero npm dependencies
+  reason: P1 already shipped on node:http with tested static/traversal guards; nothing in P4 needs a framework, and no dependencies
+    means nothing to audit or install in the image
+  alternatives:
+  - Express (named in the original T-401)
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []

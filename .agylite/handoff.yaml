@@ -1,7 +1,8 @@
-written: '2026-12-10T17:46:08+00:00'
+written: '2026-12-10T17:58:09+00:00'
 session: null
-done: 'P2 committed dac3869. P3: ticket_store + triage_worker/sla_daemon/event_tail/ticketctl; tests/test_engine.sh 16/16
-  macOS clang + Debian gcc; docker build ok'
-left: T-305 gateway-view check needs P4; T-204/T-208 API mode needs P4
-next: 'P4: server/ gateway - POST /api/complaints execFile(bin/triage_worker, [room]) with stdin, sla.fifo reader -> SSE ticket.escalated,
-  ticketctl -j for reads'
+done: 'P3 committed 6f94e5e. P4: node:http gateway (server/lib app/engine/rooms/scenarios), REST+SSE+scenarios+rooms+PIN;
+  ticketctl -r/priority/resolve-all/exit 4; make test: API 14/14, engine 19/19, shell 15/15, smoke 6/6 on macOS + Debian Node
+  20; docker ok'
+left: P4 uncommitted
+next: 'P5: Vite + TS frontend (store, pipeline, desk, stage, live) on the SSE events and scenario.step actions in API_CONTRACT.md;
+  tighten CSP script-src to self'

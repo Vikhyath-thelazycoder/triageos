@@ -15,4 +15,5 @@ The table below is regenerated between the markers; edit text outside them freel
 | D-004 | 2026-12-10 | architecture | Frontend stack | Vite + vanilla TypeScript + GSAP + Three.js; live updates over Server-Sent Events | Smallest stack that delivers 3D and motion; SSE is one-way and works on Render | — | ACTIVE |
 | D-005 | 2026-12-10 | design | Names | Product name TriageOS; fictional store Kova; academic title Complaint Prioritization API | Fictional brand avoids copying real stores; OS name ties to Unix | — | ACTIVE |
 | D-006 | 2026-12-10 | security | Untrusted input to shell | Complaint text reaches scripts only via stdin, never argv or eval; length limits, per-IP rate limit, room isolation | Public link runs shell commands on the server | — | ACTIVE |
+| D-007 | 2026-12-10 | architecture | Gateway framework | Gateway uses node:http with a small regex router; no Express, zero npm dependencies | P1 already shipped on node:http with tested static/traversal guards; nothing in P4 needs a framework, and no dependencies means nothing to audit or install in the image | — | ACTIVE |
 <!-- agylite:decisions:end -->

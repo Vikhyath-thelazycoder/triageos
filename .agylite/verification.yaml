@@ -58,3 +58,51 @@ results:
   result: VERIFIED
   evidence: TB-8 exactly 3 appended lines (old skipped), TB-8b follows truncation
   at: '2026-12-10T17:45:46+00:00'
+- task: T-401
+  result: VERIFIED
+  evidence: api.test T-401 health daemon=running + CSP/nosniff; smoke 6/6; docker image healthy, uid 1000, SIGTERM exit 0
+  at: '2026-12-10T17:57:59+00:00'
+- task: T-402
+  result: VERIFIED
+  evidence: 'api.test: 201 ticket+16-step trace, Idempotency-Key + 60 s text dedupe -> 200, 10 error cases with code/message/request_id;
+    per-IP 10/min -> 429'
+  at: '2026-12-10T17:57:59+00:00'
+- task: T-403
+  result: VERIFIED
+  evidence: 'api.test lifecycle: reply sets first_reply, customer reply, refund once (409 second, key replay), priority override
+    needs reason, resolve, rating after resolve'
+  at: '2026-12-10T17:57:59+00:00'
+- task: T-404
+  result: VERIFIED
+  evidence: 'api.test: 2 clients same order; escalation SIGALRM->FIFO->ticket.escalated; event_tail log lines per room; Last-Event-ID
+    replay'
+  at: '2026-12-10T17:57:59+00:00'
+- task: T-405
+  result: VERIFIED
+  evidence: 'api.test: hero end to end (7 moods, rating 5, refunded), pause/step/resume/stop, rush-hour 6 sorted P0..P4, reset'
+  at: '2026-12-10T17:57:59+00:00'
+- task: T-406
+  result: VERIFIED
+  evidence: 'api.test: no cross-room events/reads/writes (also ticketctl -r in C, TB-10); live PIN required for desk/director;
+    5 wrong PINs -> 429'
+  at: '2026-12-10T17:57:59+00:00'
+- task: T-204
+  result: VERIFIED
+  evidence: test_shell TA-6/6b/6c + TA-10b against the real gateway (201, 200 duplicate, 422 exit 3; 6 parallel sorted P0..P4)
+  at: '2026-12-10T17:58:09+00:00'
+- task: T-208
+  result: VERIFIED
+  evidence: test_shell TA-6/6b/6c + TA-10b against the real gateway (201, 200 duplicate, 422 exit 3; 6 parallel sorted P0..P4)
+  at: '2026-12-10T17:58:09+00:00'
+- task: T-305
+  result: VERIFIED
+  evidence: gateway reads every ticket via ticketctl -j (show/list) and merges chat fields; api.test GET/PATCH match; TB-9..12
+  at: '2026-12-10T17:58:09+00:00'
+- task: P2
+  result: VERIFIED
+  evidence: all tasks VERIFIED; make test macOS + Debian
+  at: '2026-12-10T17:58:09+00:00'
+- task: P3
+  result: VERIFIED
+  evidence: all tasks VERIFIED; make test macOS + Debian
+  at: '2026-12-10T17:58:09+00:00'
