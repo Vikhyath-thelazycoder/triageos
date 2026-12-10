@@ -14,9 +14,9 @@ verification:
   browser_verification: enabled
   simulator_recording_loop: disabled
   last: &id001
-    task: T-508
+    task: T-603
     result: VERIFIED
-    evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: 360 px Stage tabs/no h-scroll with reduced motion; keys 1/2/3'
-    at: '2026-12-10T18:26:28+00:00'
+    evidence: hero.json re-recorded from the live server (REPLAY_URL, 60 events, 44.7 s); offline replay e2e check passes
+    at: '2026-12-10T19:46:07+00:00'
   last_task: *id001
-updated: '2026-12-10T18:35:10+00:00'
+updated: '2026-12-10T19:46:07+00:00'

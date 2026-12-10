@@ -1,8 +1,8 @@
-written: '2026-12-10T18:30:30+00:00'
+written: '2026-12-10T19:50:12+00:00'
 session: null
-done: 'P5 frontend built: Vite/TS app (landing, Stage with Customer/API/Desk, /live), offline replay recorded from a real
-  run (make replay), route code-splitting, strict CSP (script-src self), Docker web build stage, word filter + director Hide,
-  browser suite 17/17 (make test-web); make test all green; image verified.'
-left: T-506 projector readability check at 8 m (P7). Fill web/src/config.ts (repo URL, team). Phase 5 not committed yet.
-next: Commit P5 after user approval, then P6 deploy to Render (push repo, Blueprint, ADMIN_PIN, api_health.sh against the
-  live URL).
+done: 'P6 deployed: https://triageos-kvpw.onrender.com live; two-laptop layout (/store full-page customer site, /admin API+Desk);
+  full hero run verified on the live site in two browsers; api_health 3/3; replay re-recorded from the live server; rate limits
+  now key on CF-Connecting-IP (measured Render/Cloudflare header chain).'
+left: 'Render auto-deploy appears off: commit with the rate-limit fix and receipt fix needs Manual Deploy. T-506 projector
+  check at 8 m. Team names/USNs in README and web/src/config.ts.'
+next: 'After deploy: verify 11th complaint -> 429 on the live URL. Then P7 verification and rehearsal.'

@@ -137,3 +137,17 @@ results:
   result: VERIFIED
   evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: 360 px Stage tabs/no h-scroll with reduced motion; keys 1/2/3'
   at: '2026-12-10T18:26:28+00:00'
+- task: T-601
+  result: VERIFIED
+  evidence: Render Blueprint deploy live at https://triageos-kvpw.onrender.com (commit 30cbaae, Docker build incl. C tests
+    + model training); health 200
+  at: '2026-12-10T19:46:07+00:00'
+- task: T-602
+  result: VERIFIED
+  evidence: 'api_health.sh -u live URL: 3/3 pass; live two-browser run: hero story end to end in 45 s, audience ticket, event_tail
+    terminal, replay; CSP + PIN gate verified with curl'
+  at: '2026-12-10T19:46:07+00:00'
+- task: T-603
+  result: VERIFIED
+  evidence: hero.json re-recorded from the live server (REPLAY_URL, 60 events, 44.7 s); offline replay e2e check passes
+  at: '2026-12-10T19:46:07+00:00'

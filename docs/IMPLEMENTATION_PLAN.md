@@ -108,14 +108,14 @@ As built: [ARCHITECTURE.md §8](ARCHITECTURE.md#8-frontend-as-built-p5). Evidenc
 | T-508 | Reduced-motion, keyboard, mobile layouts | VERIFIED | T-503…T-506 | — | — | a11y | browser check | No layout break at 360 px |
 
 ## P6 · Deploy
-Status: IN_PROGRESS · Depends: P5 · Paths: Dockerfile, render.yaml · Flags: release · Evidence: —
+Status: VERIFIED · Depends: P5 · Paths: Dockerfile, render.yaml · Flags: release · Evidence: hero.json re-recorded from the live server (REPLAY_URL, 60 events, 44.7 s); offline replay e2e check passes
 Objective: Public URL on Render free tier. Steps: [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-601 | Push to GitHub, connect Render blueprint | IN_PROGRESS | P5 | engineering/release | env secrets | — | — | Build green |
-| T-602 | `api_health.sh` against the public URL | PLANNED | T-601 | — | — | — | script | All 200 |
-| T-603 | Record offline replay file from the live server | PLANNED | T-601 | — | — | — | — | Replay matches live |
+| T-601 | Push to GitHub, connect Render blueprint | VERIFIED | P5 | engineering/release | env secrets | — | — | Build green |
+| T-602 | `api_health.sh` against the public URL | VERIFIED | T-601 | — | — | — | script | All 200 |
+| T-603 | Record offline replay file from the live server | VERIFIED | T-601 | — | — | — | — | Replay matches live |
 
 ## P7 · Verification and rehearsal
 Status: PLANNED · Depends: P6 · Paths: tests/ · Flags: testing, browser · Evidence: —
@@ -274,3 +274,12 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-10 | T-506: IN_PROGRESS → READY_FOR_VERIFICATION |
 | 2026-12-11 | T-601: PLANNED → IN_PROGRESS |
 | 2026-12-11 | P6: PLANNED → IN_PROGRESS (roll-up from T-601) |
+| 2026-12-11 | T-602: PLANNED → IN_PROGRESS |
+| 2026-12-11 | T-603: PLANNED → IN_PROGRESS |
+| 2026-12-11 | T-601: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-11 | T-601: READY_FOR_VERIFICATION → VERIFIED (evidence: Render Blueprint deploy live at https://triageos-kvpw.onrender.com (commit 30cbaae, Docker build incl. C tests + model training); health 200) |
+| 2026-12-11 | T-602: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-11 | T-602: READY_FOR_VERIFICATION → VERIFIED (evidence: api_health.sh -u live URL: 3/3 pass; live two-browser run: hero story end to end in 45 s, audience ticket, event_tail terminal, replay; CSP + PIN gate verified with curl) |
+| 2026-12-11 | T-603: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-11 | T-603: READY_FOR_VERIFICATION → VERIFIED (evidence: hero.json re-recorded from the live server (REPLAY_URL, 60 events, 44.7 s); offline replay e2e check passes) |
+| 2026-12-11 | P6: IN_PROGRESS → VERIFIED (roll-up from T-603) |

@@ -49,7 +49,7 @@ export function mountStore(ctx: Ctx): Pane {
   let payStage: 'none' | 'method' | 'pin' | 'processing' = 'none';
   let pinDots = 0;
   const tickets = new Map<string, CTicket>();
-  const heard = new Map<string, Message[]>();          // every message seen, so a late adopt misses nothing
+  const heard = new Map<string, (Message | Receipt)[]>();   // every message and receipt seen, so a late adopt misses nothing
   let runId = '';
   let castName = '';
   let speed = 1;
@@ -455,9 +455,11 @@ export function mountStore(ctx: Ctx): Pane {
     setTimeout(() => { if (t.agentTyping) { t.agentTyping = false; if (view === 'ticket' && arg === t.id) render(); } }, 4000);
   });
   on('refund', (r) => {
+    const rc: Receipt = { from: 'receipt', amount: r.amount, reference: r.reference, at: Date.now() };
+    heard.set(r.ticket_id, [...(heard.get(r.ticket_id) || []), rc]);   // the lane may adopt this ticket later
     const t = tickets.get(r.ticket_id);
     if (!t) return;
-    t.messages.push({ from: 'receipt', amount: r.amount, reference: r.reference, at: Date.now() });
+    t.messages.push(rc);
     toast(`${inr(r.amount)} refund initiated to A/c XX4821. Ref ${r.reference}.`, 'credit');
     if (view === 'ticket' && arg === t.id) render();
     ctx.focus('store');

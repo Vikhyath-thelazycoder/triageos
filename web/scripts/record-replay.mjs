@@ -3,6 +3,7 @@
 // Every event is the real SSE frame the Stage would have received, stamped with
 // milliseconds since the recording started. /stage?replay=1 plays it with no server.
 // run: make -C csrc && node web/scripts/record-replay.mjs
+//  or: REPLAY_URL=https://<deployed-site> node web/scripts/record-replay.mjs   (record from the live server)
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,15 +14,16 @@ const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const OUT = join(ROOT, 'web/public/replay/hero.json');
 const DATA = mkdtempSync(join(tmpdir(), 'trec-'));
 const PORT = 21000 + Math.floor(Math.random() * 9000);
-const BASE = `http://127.0.0.1:${PORT}`;
+const REMOTE = process.env.REPLAY_URL?.replace(/\/+$/, '');
+const BASE = REMOTE || `http://127.0.0.1:${PORT}`;
 const KEEP = ['hello', 'trace', 'ticket.created', 'ticket.updated', 'ticket.escalated', 'message', 'refund', 'typing', 'scenario.step', 'log'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const gw = spawn(process.execPath, ['server/index.js'], {
+const gw = REMOTE ? null : spawn(process.execPath, ['server/index.js'], {
   cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'],
   env: { ...process.env, PORT: String(PORT), DATA_DIR: DATA, ADMIN_PIN: '' },
 });
-const cleanup = () => { gw.kill('SIGTERM'); rmSync(DATA, { recursive: true, force: true }); };
+const cleanup = () => { gw?.kill('SIGTERM'); rmSync(DATA, { recursive: true, force: true }); };
 
 async function call(method, path, body, headers = {}) {
   const r = await fetch(BASE + path, { method, headers: { 'content-type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
