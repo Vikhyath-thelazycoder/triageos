@@ -61,8 +61,8 @@ const key = () => `web-${crypto.randomUUID()}`;
 export const api = {
   tickets: (room: string) => request<{ tickets: Ticket[] }>('GET', `/api/complaints?room=${room}`).then((r) => r.tickets),
   ticket: (room: string, id: string) => request<{ ticket: Ticket; messages: Message[] }>('GET', `/api/complaints/${id}?room=${room}`),
-  complain: (room: string, text: string, customer?: string, order_id?: string) =>
-    post<{ ticket: Ticket; trace?: Trace; duplicate?: boolean }>('/api/complaints', { room, text, customer, order_id }, { 'Idempotency-Key': key() }),
+  complain: (room: string, text: string, customer?: string, order_id?: string, source?: 'audience') =>
+    post<{ ticket: Ticket; trace?: Trace; duplicate?: boolean }>('/api/complaints', { room, text, customer, order_id, source }, { 'Idempotency-Key': key() }),
   reply: (room: string, id: string, text: string) => post<Message>(`/api/complaints/${id}/replies`, { room, text }),
   customerReply: (room: string, id: string, text: string) => post<Message>(`/api/complaints/${id}/customer-replies`, { room, text }),
   typing: (room: string, id: string, who: 'agent' | 'customer') => post<void>(`/api/complaints/${id}/typing`, { room, who }),

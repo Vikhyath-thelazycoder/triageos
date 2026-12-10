@@ -419,3 +419,18 @@ body:has(.landing),body:has(.live){overflow:auto}
 .is-full .kv{display:flex;flex-direction:column}
 .is-full .kv>*{flex:none}
 .is-full .kv>.kb{flex:1 0 auto;width:100%}
+/* audience page: the conversation for the ticket this phone sent */
+.lchat{margin-top:20px;border:1px solid var(--ln);border-radius:14px;background:var(--pan);overflow:hidden}
+.lch{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ln);font-size:14px}
+.lch span{color:var(--mut)}
+.lch .lst{margin-left:auto;color:var(--ink);font-weight:600}
+.lmsgs{display:grid;gap:8px;padding:14px}
+.lm{max-width:85%;padding:10px 12px;border-radius:12px;font-size:15px;line-height:1.4}
+.lm small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.lm.me{justify-self:end;background:#2a1712;border:1px solid #5a2a1e}
+.lm.ag{justify-self:start;background:var(--pan2);border:1px solid var(--ln)}
+.lm.sy{justify-self:center;max-width:100%;background:none;color:var(--mut);font-size:13px;text-align:center;padding:2px 6px}
+.lm.wait{animation:lwait 1.4s ease-in-out infinite}
+@keyframes lwait{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.lm.wait{animation:none}}
+.small{font-size:14px}

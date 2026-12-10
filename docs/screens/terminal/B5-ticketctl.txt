@@ -1,7 +1,7 @@
 $ ./bin/ticketctl list
 ID        PRI  SEVERITY  CATEGORY  TEAM           ROOM          DUE  STATUS   TEXT
-TKT-1001  P1   high      payment   Billing        demo         115s  open     I was charged twice for order KV-20931. 
-TKT-1002  P2 ^ medium    product   Fulfilment     slademo      298s  open     the product is a bit slow to load, other
+TKT-1001  P1   high      payment   Billing        demo         114s  open     I was charged twice for order KV-20931. 
+TKT-1002  P2 ^ medium    product   Fulfilment     slademo      297s  open     the product is a bit slow to load, other
 TKT-1003  P2   medium    delivery  Logistics      tailroom        -  resolved My parcel was due on Monday and it still
 $ ./bin/ticketctl -r demo refund 1; echo "exit $?"
 TKT-1001 refunded
@@ -15,4 +15,4 @@ exit 2   (2 = ticket belongs to another room)
 $ ./bin/ticketctl -r demo priority 1 P0
 TKT-1001 priority set
 $ ./bin/ticketctl -j -r demo show 1
-{"id":"TKT-1001","num":1,"room":"demo","category":"payment","severity":"high","priority":"P0","team":"Billing","confidence":0.79,"status":"open","escalated":false,"refunded":true,"created":1796933531,"due":1796933651,"first_reply":null,"resolved":null,"text":"I was charged twice for order KV-20931. Rs 4,998 left my account for one pair of headphones."}
+{"id":"TKT-1001","num":1,"room":"demo","category":"payment","severity":"high","priority":"P0","team":"Billing","confidence":0.79,"status":"open","escalated":false,"refunded":true,"created":1796935688,"due":1796935808,"first_reply":null,"resolved":null,"text":"I was charged twice for order KV-20931. Rs 4,998 left my account for one pair of headphones."}

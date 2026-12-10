@@ -44,8 +44,8 @@ docker build -t triageos . && docker run -p 10000:10000 triageos
 | Screen | URL |
 |---|---|
 | Laptop 1: customer website | `https://triageos-kvpw.onrender.com/store` |
-| Laptop 2: API + Desk (admin) | `https://triageos-kvpw.onrender.com/admin?room=live` (asks for the Director PIN) |
-| Audience phones | QR button on the Desk, or `/live` |
+| Laptop 2: API + Desk (admin) | `https://triageos-kvpw.onrender.com/admin` or **Start demo** (asks for the Director PIN) |
+| Audience phones | QR button on the Desk, or `/live`: their complaints show up on laptop 2 and get an automatic desk reply |
 
 Open the customer site first, then press **Play** on the Desk.
 

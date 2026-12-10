@@ -161,6 +161,28 @@ test('T-402 validation and errors carry code, message, request_id', async () => 
   assert.equal(ctl.body.ticket.text, 'my parcel is late by two weeks now');
 });
 
+test('audience complaint (source: audience) gets a traced desk auto-reply; plain API complaints do not', async () => {
+  const room = await newRoom();
+  const st = await stream(room);
+  const r = await api('POST', '/api/complaints', { room, text: 'My order was supposed to arrive Monday and it is still not delivered.', customer: 'Asha', source: 'audience' });
+  assert.equal(r.status, 201);
+  const id = r.body.ticket.id;
+  await st.waitFor((e) => e.event === 'typing' && e.data.ticket_id === id && e.data.who === 'agent', 5000, 'agent typing');
+  const m = await st.waitFor((e) => e.event === 'message' && e.data.ticket_id === id && e.data.from === 'agent', 5000, 'auto reply');
+  assert.match(m.data.text, /courier/);
+  const tr = await st.waitFor((e) => e.event === 'trace' && e.data.kind === 'reply' && e.data.steps[0].name === 'Auto-reply', 5000, 'reply trace');
+  assert.match(tr.data.steps[0].detail, new RegExp(`^POST /api/complaints/${id}/replies`));
+  const t = await api('GET', `/api/complaints/${id}?room=${room}`);
+  assert.ok(t.body.ticket.first_reply, 'first reply recorded by ticketctl');
+  assert.equal(t.body.messages.filter((x) => x.from === 'agent').length, 1);
+
+  const plain = await api('POST', '/api/complaints', { room, text: 'The app feels slow when I open my order history page.' });
+  await sleep(400);
+  const p = await api('GET', `/api/complaints/${plain.body.ticket.id}?room=${room}`);
+  assert.equal(p.body.messages.filter((x) => x.from === 'agent').length, 0);
+  st.close();
+});
+
 test('T-403 lifecycle: reply, customer reply, refund once, resolve, rate; list sorted', async () => {
   const room = await newRoom();
   const ip = freshIp();

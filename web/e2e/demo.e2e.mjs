@@ -58,7 +58,7 @@ try {
   await shot(page, '01-landing');
 
   // ---------------------------------------------------------------- two laptops: admin (API + Desk) and the customer site
-  await page.getByRole('link', { name: 'Start demo' }).click();
+  await page.getByRole('link', { name: 'Open a private room' }).click();     // keeps this run's room to itself
   await page.waitForURL(/\/admin\?room=[a-z0-9]{10}/);
   const api = page.locator('#p-pipeline');
   const desk = page.locator('#p-desk');
@@ -171,6 +171,12 @@ try {
   await check('T-506 the audience ticket appears on the Stage desk', async () => {
     await desk.getByText('Audience · Late delivery').first().waitFor({ timeout: 8000 });
   });
+  await check('audience ticket gets the desk auto-reply: traced on the API screen, shown on the phone', async () => {
+    await phone.locator('.lchat .lm.ag', { hasText: 'courier' }).waitFor({ timeout: 15000 });
+    await phone.locator('.lchat .lst', { hasText: 'Replied' }).waitFor({ timeout: 5000 });
+    await api.locator('.st', { hasText: 'Auto-reply' }).first().waitFor({ timeout: 20000 });
+  });
+  await shot(phone, '08b-live-phone-reply');
   await check('SECURITY abusive audience text is masked on the Stage; the director can hide a ticket', async () => {
     await phone.goto(`${BASE}/live?room=${room}`);
     await phone.locator('#ltext').fill('This shitty courier lost my parcel and nobody answers the phone');
@@ -206,6 +212,26 @@ try {
     await small.locator('#p-desk.show').waitFor();
     await small.keyboard.press('1');
     await small.locator('#p-pipeline.show').waitFor();
+  });
+
+  await check('Start demo opens the live room; a phone on plain /live lands on that admin screen', async () => {
+    const a = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    watch(a, 'start-demo');
+    await a.goto(BASE + '/');
+    await a.getByRole('link', { name: 'Start demo' }).click();
+    await a.waitForURL((u) => u.pathname === '/admin');
+    await a.locator('.roomtag', { hasText: 'live room' }).waitFor();
+    const ph = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
+    watch(ph, 'live-plain');
+    await ph.goto(BASE + '/live');
+    await ph.getByRole('button', { name: 'Wrong item' }).click();
+    await ph.getByRole('button', { name: 'Send' }).click();
+    const id = (await ph.getByText(/your ticket is TKT-\d+/).textContent()).match(/TKT-\d+/)[0];
+    await a.locator(`#p-desk .qi[data-id="${id}"]`).waitFor({ timeout: 8000 });
+    await a.locator('#p-pipeline .call', { hasText: '/api/complaints' }).waitFor({ timeout: 8000 });
+    await ph.locator('.lchat .lm.ag').waitFor({ timeout: 15000 });
+    await ph.close();
+    await a.close();
   });
 
   await check('T-506 live room: director controls ask for the PIN', async () => {

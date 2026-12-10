@@ -11,7 +11,7 @@ As built (P4): plain `node:http`, no framework, no npm dependencies. Code: `serv
 |---|---|---|---|---|
 | GET | `/health` | anyone | — | `{ ok, uptime, daemon: "running", version }` |
 | POST | `/rooms` | anyone | — | `{ room }` (new private room) |
-| POST | `/complaints` | customer / live / scenario | `{ room, text, order_id?, customer? }` + header `Idempotency-Key` | `201 { ticket, trace }` · `200 { duplicate: true, ticket }` · `422` invalid · `429` rate limited |
+| POST | `/complaints` | customer / live / scenario | `{ room, text, order_id?, customer?, source? }` + header `Idempotency-Key`. `source: "audience"` (the `/live` form): the gateway posts a category reply 5 s later through the reply path (trace step 1 `Auto-reply`) unless an agent has answered | `201 { ticket, trace }` · `200 { duplicate: true, ticket }` · `422` invalid · `429` rate limited |
 | GET | `/complaints?room=&status=&priority=` | desk | — | `{ tickets: [...] }` sorted by priority then due |
 | GET | `/complaints/:id?room=` | customer / desk | — | `{ ticket, messages }` |
 | POST | `/complaints/:id/replies` | desk | `{ room, text }` | message; sets `first_reply` once |

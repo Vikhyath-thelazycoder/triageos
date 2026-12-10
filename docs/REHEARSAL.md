@@ -18,7 +18,7 @@ Live site: `https://triageos-kvpw.onrender.com`
 |---|---|
 | 30 min before | Open the site once. Free Render servers sleep after 15 min; waking takes 30–60 s. |
 | 10 min before | **Laptop 1:** open `/store`, full screen (F11 / ⌃⌘F). It joins the live room by itself. |
-| 10 min before | **Laptop 2:** open `/admin?room=live`, enter the Director PIN, press **Reset** to clear old tickets. |
+| 10 min before | **Laptop 2:** open `/admin` (or **Start demo**), enter the Director PIN, press **Reset** to clear old tickets. |
 | 10 min before | **Fallback tab** on laptop 2: open `/stage?replay=1` in a second tab and leave it there. It loads once and then needs no network. Do not reload it. |
 | 5 min before | Projector: stand at the back of the room. If text is too small, press **B** on laptop 2 (zoom ×1.4). |
 | 5 min before | Phone hotspot ready, in case the venue Wi-Fi fails. |
@@ -35,7 +35,7 @@ Keys on laptop 2: **Space** pause or resume, **N** one step, **B** bigger text, 
 | 1:50–2:20 | Laptop 2, Desk | Click the highlighted reply, then **Send** | "The ticket is top of the queue; the ring is its SLA, 2 minutes for P1. We reply." Laptop 1 shows the reply arrive. |
 | 2:20–2:50 | Both | Click **Issue refund ₹2,499** | "The refund takes a record lock, so a second click can never refund twice." Laptop 1: bank SMS + receipt. |
 | 2:50–3:15 | Both | Click **Resolve ticket** | Riya rates 5 stars; CSAT updates. "Every step you saw is a real system call on a real server." |
-| 3:15–4:00 | Laptop 2, Desk | Click **QR**, hold it up | Member 3: "Scan this and send us a complaint." Audience tickets land in the queue, sorted by priority. If something rude appears, press **Hide** on that ticket. |
+| 3:15–4:00 | Laptop 2, Desk | Click **QR**, hold it up | Member 3: "Scan this and send us a complaint." Audience tickets land in the queue, sorted by priority, and the API screen plays each one. About 5 s later the desk answers by itself and the reply shows on the sender's phone (reply sooner yourself to show the desk). If something rude appears, press **Hide** on that ticket. |
 | 4:00–5:00 | Laptop 2 | Click **Rush hour** | "Six complaints in three seconds, each one a fresh C process. The queue re-sorts: the account takeover is P0 and goes first." Point at the live terminal: "that's `event_tail`, our `tail -f` in C." |
 | 5:00–6:00 | Laptop 2 | Wait. Do **not** resolve the rush tickets | About 5:00 the P0 ticket passes its 60 s deadline: banner "missed its P0 deadline · Manager notified". "Our `sla_daemon` wakes on `SIGALRM` every second. When a ticket passes its deadline it writes a line into a FIFO and the gateway raises it." About 6:00 (2 minutes after rush hour) the P1 ticket jumps to **P0**. |
 | 6:00–6:30 | Slides | Back to the deck | "Part A: shell, awk, pipes. Part B: fork, exec, pipes, signals, FIFOs, record locks. All running live." |

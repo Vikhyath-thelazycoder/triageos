@@ -10,12 +10,12 @@ $ sleep 3
 ESCALATE slademo TKT-1002 P3 P2
 $ ./bin/ticketctl -r slademo list
 ID        PRI  SEVERITY  CATEGORY  TEAM           ROOM          DUE  STATUS   TEXT
-TKT-1002  P2 ^ medium    product   Fulfilment     slademo      300s  open     the product is a bit slow to load, other
+TKT-1002  P2 ^ medium    product   Fulfilment     slademo      299s  open     the product is a bit slow to load, other
 $ kill -USR1 $DPID
 $ kill -TERM $DPID; wait $DPID; echo "sla_daemon exit status $?"
 sla_daemon exit status 0
 $ tail -n 4 $DATA_DIR/events.log
-1796933531	-	sla.start	0	started pid 65772, tick 1s
-1796933534	slademo	ticket.escalated	2	P3 -> P2 (SIGALRM)
-1796933534	-	sla.reload	0	reloaded P0=60 P1=120 P2=300 P3=900 P4=3600
-1796933534	-	sla.stop	0	SIGTERM, clean exit
+1796935688	-	sla.start	0	started pid 10180, tick 1s
+1796935691	slademo	ticket.escalated	2	P3 -> P2 (SIGALRM)
+1796935692	-	sla.reload	0	reloaded P0=60 P1=120 P2=300 P3=900 P4=3600
+1796935692	-	sla.stop	0	SIGTERM, clean exit

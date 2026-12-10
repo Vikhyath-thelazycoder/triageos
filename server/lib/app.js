@@ -139,8 +139,30 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
 
   const minutes = (sec) => (sec < 90 ? '1 minute' : `${Math.round(sec / 60)} minutes`);
 
+  // Audience complaints (from /live) get a desk reply by themselves, unless a person answers first.
+  const AUTO_REPLY = {
+    payment: 'Sorry about that. I can see the extra debit and our billing team is checking it now. You will get an SMS as soon as the refund is issued.',
+    security: 'I have locked your account to keep it safe. Please reset your password from the link we just sent; nothing ships until you confirm.',
+    refund: 'Sorry for the wait. I can see your return and have asked the warehouse to release the refund today.',
+    delivery: 'Sorry for the delay. I have chased the courier: your parcel is out for delivery and should reach you by tomorrow.',
+    product: 'Sorry about that! A pickup for the wrong item is booked and the right one ships today.',
+    feedback: 'Thank you! I have shared this with our product team.',
+  };
+  const AUTO_TYPING_MS = 2500;
+  const AUTO_REPLY_MS = 5000;
+  function scheduleAutoReply(room, ticket) {
+    const live = () => rooms.map.has(room.id) && room.meta.has(ticket.id)
+      && !(room.messages.get(ticket.id) || []).some((m) => m.from === 'agent');
+    setTimeout(() => { if (live()) room.emit('typing', { ticket_id: ticket.id, who: 'agent' }); }, AUTO_TYPING_MS * SCALE).unref();
+    setTimeout(async () => {
+      if (!live()) return;
+      const txt = AUTO_REPLY[ticket.category] || 'Thanks for writing to us. Someone from our team is looking into it now.';
+      try { await agentReply(room, ticket.id, txt, { auto: true }); } catch { /* resolved or reset meanwhile */ }
+    }, AUTO_REPLY_MS * SCALE).unref();
+  }
+
   // ---------------------------------------------------------------- complaints
-  async function createComplaint(room, body, { ip, key, via = 'api', rid = reqId(), bytes } = {}) {
+  async function createComplaint(room, body, { ip, key, via = 'api', rid = reqId(), bytes, auto = false } = {}) {
     bytes ??= Buffer.byteLength(JSON.stringify({ room: room.id, ...body }));   // scenario steps never crossed HTTP
     const t0 = process.hrtime.bigint();
     const txt = text(body.text, 10, 1000);
@@ -196,6 +218,7 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
         if ((room.messages.get(id) || []).some((m) => m.from === 'agent')) return;   // a human already answered
         room.addMessage(id, 'system', `We've got your complaint (${id}). Priority ${ticket.priority}: ${ticket.team} will reply within ${minutes(sec)}.`);
       }, 800 * SCALE).unref();
+      if (auto) scheduleAutoReply(room, ticket);
       return { ticket, trace: tr };
     })();
     if (key) room.idem.set(key, { at: Date.now(), promise: work });
@@ -257,7 +280,7 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
   route('POST', '/api/complaints', async ({ body, req, ip, rid, bytes }) => {
     const room = roomOf(body.room);
     const key = req.headers['idempotency-key'];
-    return createComplaint(room, body, { ip, key, rid, bytes });
+    return createComplaint(room, body, { ip, key, rid, bytes, auto: body.source === 'audience' });
   });
 
   const PRIO = (p) => Number(String(p).slice(1));
@@ -278,27 +301,33 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
     return { body: { ticket: room.view(t), messages: room.messages.get(t.id) || [] } };
   });
 
-  route('POST', '/api/complaints/(TKT-\\d+)/replies', async ({ params, body, req, ip, rid, bytes }) => {
+  async function agentReply(room, id, txt, { rid = reqId(), bytes = 0, auto = false } = {}) {
     const t0 = process.hrtime.bigint();
+    const t = await ticketIn(room, id);
+    if (auto && t.resolved) fail(409, 'resolved', 'Ticket already resolved');
+    if (room.messageCount >= MAX_MESSAGES) fail(429, 'room_full', 'Message limit reached for this room');
+    const u = await engine.update(room.id, id, 'reply');
+    const msg = room.addMessage(id, 'agent', txt);
+    const v = room.view(u.ticket);
+    room.emit('trace', trace('reply', rid, t0, [
+      auto ? step('Auto-reply', 'gateway', { detail: `POST /api/complaints/${id}/replies · audience ticket, no reply from the desk in ${AUTO_REPLY_MS / 1000} s` })
+        : step('Request received', 'gateway', { detail: `POST /api/complaints/${id}/replies ${bytes} B` }),
+      step('Validate', 'gateway', { detail: `${[...txt].length} chars` }),
+      step('Record first reply', 'ticketctl.c', { call: 'fcntl(F_SETLKW) + lseek + write(512)', us: u.us, detail: u.changed ? 'first_reply set' : 'first reply already recorded' }),
+      step('Deliver to customer', 'gateway', { detail: `SSE message to ${room.clients.size} screen(s)` }),
+      step('Delivered', 'customer', { detail: `Delivered to ${room.meta.get(id)?.customer || 'customer'} ✓` }),
+    ]));
+    room.emit('ticket.updated', v);
+    room.signal('reply', id);
+    return msg;
+  }
+
+  route('POST', '/api/complaints/(TKT-\\d+)/replies', async ({ params, body, req, ip, rid, bytes }) => {
     const room = roomOf(body.room);
     director(req, room, ip);
     limit('write', ip);
     const txt = text(body.text, 1, 1000);
-    await ticketIn(room, params[0]);
-    if (room.messageCount >= MAX_MESSAGES) fail(429, 'room_full', 'Message limit reached for this room');
-    const u = await engine.update(room.id, params[0], 'reply');
-    const msg = room.addMessage(params[0], 'agent', txt);
-    const v = room.view(u.ticket);
-    room.emit('trace', trace('reply', rid, t0, [
-      step('Request received', 'gateway', { detail: `POST /api/complaints/${params[0]}/replies ${bytes} B` }),
-      step('Validate', 'gateway', { detail: `${[...txt].length} chars` }),
-      step('Record first reply', 'ticketctl.c', { call: 'fcntl(F_SETLKW) + lseek + write(512)', us: u.us, detail: u.changed ? 'first_reply set' : 'first reply already recorded' }),
-      step('Deliver to customer', 'gateway', { detail: `SSE message to ${room.clients.size} screen(s)` }),
-      step('Delivered', 'customer', { detail: `Delivered to ${room.meta.get(params[0])?.customer || 'customer'} ✓` }),
-    ]));
-    room.emit('ticket.updated', v);
-    room.signal('reply', params[0]);
-    return { status: 201, body: msg };
+    return { status: 201, body: await agentReply(room, params[0], txt, { rid, bytes }) };
   });
 
   route('POST', '/api/complaints/(TKT-\\d+)/customer-replies', async ({ params, body, req, ip }) => {

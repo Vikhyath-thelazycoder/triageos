@@ -52,7 +52,8 @@ async function boot() {
     }
   }
 
-  if (params.get('new') === '1') {                 // "Start demo": a fresh private room
+  const fresh = params.get('new') === '1';
+  if (fresh) {                 // "Start demo": a fresh private room
     sessionStorage.removeItem('triageos.room');
     const url = new URL(location.href);
     url.searchParams.delete('new');
@@ -61,8 +62,9 @@ async function boot() {
   }
   let room: string;
   try {
-    // laptop 1 just opens /store: with no room in the link it joins the presentation room
-    room = path === '/store' && !roomFromUrl() ? 'live' : await ensureRoom();
+    // /store (laptop 1), /admin (laptop 2) and /live (phones) with no room in the link all join
+    // the presentation room, so every complaint shows up on every screen. ?new=1 makes a private one.
+    room = (path === '/store' || path === '/admin') && !roomFromUrl() && !fresh ? 'live' : await ensureRoom();
   } catch {
     root.innerHTML = '<main class="live"><h1>The server is not answering</h1><p class="mut">It may be waking up (free hosting sleeps). Try again in a few seconds, or <a href="/stage?replay=1">watch the recorded run</a>.</p></main>';
     return;

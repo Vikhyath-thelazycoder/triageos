@@ -79,7 +79,7 @@ try {
     await admin.waitForTimeout(1500);
     await shot(admin, 'W1-landing');
 
-    await admin.getByRole('link', { name: 'Start demo' }).click();
+    await admin.getByRole('link', { name: 'Open a private room' }).click();
     await admin.waitForURL(/\/admin\?room=/);
     const store = await browser.newPage(opts);
     await store.goto(BASE + await admin.getByRole('link', { name: 'Customer site ↗' }).getAttribute('href'));

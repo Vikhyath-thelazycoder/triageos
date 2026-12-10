@@ -105,14 +105,14 @@ Vite + TypeScript, no framework. `web/` builds to `web/dist`, which the Docker i
 
 | Route | What it is | Loads |
 |---|---|---|
-| `/` | landing, 3D triage core; **Start demo** opens `/admin` in a fresh private room | ~10 KB JS first; Three.js chunk after the text paints |
+| `/` | landing, 3D triage core; **Start demo** opens `/admin` in the `live` room; *Open a private room* (`/admin?new=1`) makes a fresh one for rehearsals | ~10 KB JS first; Three.js chunk after the text paints |
 | `/store` | **Laptop 1.** The Kova store as a full-window website (no TriageOS chrome); the ghost customer plays the scenario by itself. Without `?room=` it joins the `live` room | shell chunk (GSAP) |
-| `/admin` | **Laptop 2.** API screen + Desk with director controls side by side; top bar links: *Customer site ↗*, *Audience ↗* | shell chunk + Three.js |
-| `/live` | audience phone form (QR from the Desk) | ~11 KB JS: no GSAP, no Three.js |
+| `/admin` | **Laptop 2.** API screen + Desk with director controls side by side; top bar links: *Customer site ↗*, *Audience ↗*. Without `?room=` it joins the `live` room | shell chunk + Three.js |
+| `/live` | audience phone form (QR from the Desk). Sends `source: "audience"`; the gateway answers by itself after 5 s unless the desk replies first (traced like a desk reply), and the phone polls its ticket every 2 s to show the conversation | ~11 KB JS: no GSAP, no Three.js |
 | `/stage` | all three screens in one window; used by the offline replay (`?replay=1`) | as `/admin` |
 | `/pipeline`, `/desk` | one screen each | as `/admin` |
 
-Presenting: laptop 1 opens `/store`, laptop 2 opens `/admin?room=live` (PIN), and the audience scans the QR. Open the customer site **before** pressing Play: a screen sees events from the moment it connects.
+Presenting: laptop 1 opens `/store`, laptop 2 opens `/admin` (PIN), and the audience scans the QR. Open the customer site **before** pressing Play: a screen sees events from the moment it connects.
 
 - **One event bus** (`lib/bus.ts`): `EventSource` on `/api/rooms/:room/stream` (auto-reconnect with `Last-Event-ID`) or the replay player feed the same handlers, so live and offline runs share every line of screen code.
 - **Customer** (`screens/store.ts`): the fictional Kova store reacts to `scenario.step` events with a ghost cursor. Each action makes sure its prerequisite view is open (product page before *add to cart*, cart before *checkout*), and when the screen falls more than 700 ms behind the server timeline it skips cursor travel and typing to catch up.

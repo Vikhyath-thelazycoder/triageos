@@ -134,7 +134,7 @@ Objective: Deck per [PPT_PLAN.md](PPT_PLAN.md). Needs VTU + SVIT logos from the 
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-801 | Build the 10-slide `.pptx` with real screenshots and QR | PLANNED | T-703 | design | — | PPT_PLAN | open in PowerPoint + Keynote | 10 slides, no overflow |
+| T-801 | Build the 10-slide `.pptx` with real screenshots and QR | READY_FOR_VERIFICATION | T-703 | design | — | PPT_PLAN | open in PowerPoint + Keynote | 10 slides, no overflow |
 
 ## P9 · Report / case study (last)
 Status: PLANNED · Depends: P7 · Paths: deliverables/ · Flags: docs · Evidence: —
@@ -295,3 +295,6 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-11 | T-703: READY_FOR_VERIFICATION → VERIFIED (evidence: docs/screens: 13 terminal + 13 website PNGs from real runs (make screens), index in docs/screens/README.md) |
 | 2026-12-11 | T-704: PLANNED → IN_PROGRESS |
 | 2026-12-11 | T-704: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-11 | T-801: PLANNED → IN_PROGRESS |
+| 2026-12-11 | T-801: IN_PROGRESS → READY_FOR_VERIFICATION (evidence: deliverables/TriageOS_Presentation.pptx, 10 slides; validate.py passes; every slide rendered via LibreOffice and checked for overflow; needs a human open in PowerPoint/Keynote) |
+| 2026-12-11 | Change (user request): Start demo and plain /admin join the `live` room, so phones on /live land on laptop 2; audience complaints (`source: "audience"`) get a traced desk auto-reply after 5 s unless the desk answers; /live shows the conversation (polls every 2 s). api.test 15/15, browser 22/22 |

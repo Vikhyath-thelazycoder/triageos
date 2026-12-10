@@ -37,7 +37,7 @@ const t1 = term('T1-make-test.txt');
 const SHELL_T = Number(/shell tests: (\d+) passed/.exec(t1)[1]);
 const ENGINE_T = Number(/engine tests: (\d+) passed/.exec(t1)[1]);
 const API_T = Number(/# pass (\d+)/.exec(t1)[1]);
-const BROWSER_T = 20;   // web/e2e/demo.e2e.mjs (make test-web), 20/20 on 2026-12-11
+const BROWSER_T = 22;   // web/e2e/demo.e2e.mjs (make test-web), 22/22 on 2026-12-11
 const SMOKE_T = 6;
 if (ACC.length !== 6 || STEPS.length !== 11) throw new Error(`transcripts changed: ${ACC.length} classes, ${STEPS.length} steps`);
 
@@ -375,7 +375,7 @@ async function build() {
   shot(s, path.join(SCREENS, 'web/W7-admin-verdict-queue.png'), W - M - sw, 1.75, sw, sh, 'Laptop 2: the admin screen with the P1 verdict and the queue');
   text(s, 'Laptop 1  ·  customer site  ·  /store', { x: M, y: 1.35, w: sw, h: 0.35, fontSize: 14, bold: true, color: C.text2 });
   text(s, 'Laptop 2  ·  API + Desk  ·  /admin', { x: W - M - sw, y: 1.35, w: sw, h: 0.35, fontSize: 14, bold: true, color: C.text2 });
-  const beats = [['Hero story', 'Riya buys headphones, is charged twice, complains. P1 → reply → refund once → resolved, 5 stars.'], ['Audience', 'Scan the QR and send a complaint from your phone. It is classified live and joins the queue.'], ['Rush hour', 'Six complaints in three seconds; P0 goes first. Unanswered ones are escalated by sla_daemon on stage.']];
+  const beats = [['Hero story', 'Riya buys headphones, is charged twice, complains. P1 → reply → refund once → resolved, 5 stars.'], ['Audience', 'Scan the QR and send a complaint. It is classified live, joins the queue and gets a desk reply.'], ['Rush hour', 'Six complaints in three seconds; P0 goes first. Unanswered ones are escalated by sla_daemon on stage.']];
   beats.forEach(([h, b], i) => {
     const x = M + i * 4.1;
     numDot(s, i + 1, x, 5.65, 0.42);

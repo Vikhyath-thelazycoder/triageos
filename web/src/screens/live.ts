@@ -1,8 +1,11 @@
 // Audience page (/live): one calm column on a phone. Pick a problem or type one; the ticket
 // appears on the projector. Uses the shared `live` room unless the QR carried a private room.
 import { ApiError, api, roomFromUrl } from '../lib/api';
-import type { ScenarioInfo } from '../lib/types';
-import { $, $$, esc, reducedMotion } from '../lib/util';
+import type { Message, ScenarioInfo, Ticket } from '../lib/types';
+import { $, $$, chip, esc, reducedMotion } from '../lib/util';
+
+const POLL_MS = 2000;
+const POLL_FOR_MS = 5 * 60_000;                    // stop asking after five quiet minutes
 
 const FALLBACK = [
   ['Charged twice', 'I was charged twice for my order. ₹4,998 left my account for one item. Please refund the extra amount.'],
@@ -27,7 +30,8 @@ export function mountLive(root: HTMLElement) {
       <input id="lname" maxlength="40" autocomplete="given-name" placeholder="Shown on the queue">
       <button class="btn pri big" type="submit">Send</button>
       <p class="lmsg" role="status" aria-live="polite"></p>
-    </form></main>`;
+    </form>
+    <section class="lchat" hidden aria-live="polite" aria-label="Your ticket"></section></main>`;
   const ta = $('#ltext', root) as HTMLTextAreaElement;
   const msg = $('.lmsg', root)!;
   const picks = () => $$('.picks button', root);
@@ -50,14 +54,53 @@ export function mountLive(root: HTMLElement) {
     msg.textContent = 'Sending…';
     try {
       const name = ($('#lname', root) as HTMLInputElement).value.trim();
-      const r = await api.complain(room, text, name || 'Audience');
+      const r = await api.complain(room, text, name || 'Audience', undefined, 'audience');
       msg.innerHTML = `Look at the screen: your ticket is <b>${esc(r.ticket.id)}</b>, ${esc(r.ticket.priority)} for ${esc(r.ticket.team)}.`;
       ta.value = '';
+      picks().forEach((o) => o.classList.remove('on'));
+      follow(r.ticket);
     } catch (err) {
       msg.textContent = err instanceof ApiError && err.status === 429 ? 'Too many complaints from this phone. Try again in a minute.' : (err as Error).message;
     } finally {
       btn.disabled = false;
-      msg.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });   // the answer is below the fold on phones
+      msg.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });   // the answer is below the fold on phones
     }
   });
+
+  // The conversation for the last ticket sent from this phone. Polling, not the event stream:
+  // a hall of phones on one Wi-Fi shares an IP, and streams are capped per IP.
+  const chat = $('.lchat', root)!;
+  let timer = 0;
+  let mine = '';
+  function follow(t: Ticket) {
+    mine = t.id;
+    clearTimeout(timer);
+    draw(t, []);
+    let lastChange = Date.now();
+    let seen = '';
+    const poll = async () => {
+      if (mine !== t.id) return;
+      try {
+        const r = await api.ticket(room, t.id);
+        const sig = `${r.messages.length}|${r.ticket.status}|${r.ticket.priority}`;
+        if (sig !== seen) { seen = sig; lastChange = Date.now(); draw(r.ticket, r.messages); }
+        if (r.ticket.status === 'resolved') return;
+      } catch { /* room reset or server asleep: try again */ }
+      if (Date.now() - lastChange < POLL_FOR_MS) timer = window.setTimeout(poll, POLL_MS);
+    };
+    timer = window.setTimeout(poll, 800);
+  }
+  let shownReplies = 0;
+  function draw(t: Ticket, list: Message[]) {
+    const replies = list.filter((m) => m.from === 'agent').length;
+    const replied = replies > 0;
+    chat.hidden = false;
+    chat.innerHTML = `<div class="lch">${chip(t.priority)}<b>${esc(t.id)}</b><span>${esc(t.team)}</span>
+        <span class="lst">${t.status === 'resolved' ? 'Resolved ✓' : t.escalated ? 'Escalated' : replied ? 'Replied' : 'Open'}</span></div>
+      <div class="lmsgs"><div class="lm me">${esc(t.text)}</div>
+        ${list.map((m) => `<div class="lm ${m.from === 'agent' ? 'ag' : m.from === 'system' ? 'sy' : 'me'}">${m.from === 'agent' ? '<small>Kova support</small>' : ''}${esc(m.text)}</div>`).join('')}
+        ${!replied && t.status !== 'resolved' ? '<div class="lm sy wait">Kova support is reading your complaint…</div>' : ''}</div>`;
+    if (replies > shownReplies) chat.scrollIntoView({ block: 'end', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    shownReplies = list.length ? replies : 0;
+  }
 }
