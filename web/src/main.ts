@@ -3,7 +3,7 @@ import '@fontsource/geist-sans/600.css';
 import '@fontsource/geist-sans/700.css';
 import '@fontsource/geist-mono/400.css';
 import './styles.css';
-import { api, ensureRoom, pin, setOffline, setPinPrompt } from './lib/api';
+import { api, ensureRoom, pin, roomFromUrl, setOffline, setPinPrompt } from './lib/api';
 import type { Recording } from './lib/bus';
 import type { PaneId } from './lib/pane';
 import { el } from './lib/util';
@@ -13,7 +13,8 @@ const mountLive = (root: HTMLElement) => import('./screens/live').then((m) => m.
 const mountShell: typeof import('./screens/shell').mountShell = (...a) => { void import('./screens/shell').then((m) => m.mountShell(...a)); };
 
 const ROUTES: Record<string, PaneId[]> = {
-  '/stage': ['store', 'pipeline', 'desk'],
+  '/admin': ['pipeline', 'desk'],                  // laptop 2: API + Desk (director controls)
+  '/stage': ['store', 'pipeline', 'desk'],         // all three in one window (offline replay)
   '/store': ['store'],
   '/pipeline': ['pipeline'],
   '/desk': ['desk'],
@@ -60,7 +61,8 @@ async function boot() {
   }
   let room: string;
   try {
-    room = await ensureRoom();
+    // laptop 1 just opens /store: with no room in the link it joins the presentation room
+    room = path === '/store' && !roomFromUrl() ? 'live' : await ensureRoom();
   } catch {
     root.innerHTML = '<main class="live"><h1>The server is not answering</h1><p class="mut">It may be waking up (free hosting sleeps). Try again in a few seconds, or <a href="/stage?replay=1">watch the recorded run</a>.</p></main>';
     return;
@@ -69,7 +71,7 @@ async function boot() {
   mountShell(root, panes, { room });
 
   const play = params.get('play');
-  if (play && path === '/stage') {
+  if (play && (path === '/stage' || path === '/admin')) {
     const url = new URL(location.href);
     url.searchParams.delete('play');
     history.replaceState(null, '', url);

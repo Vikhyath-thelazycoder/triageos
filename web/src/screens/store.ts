@@ -70,23 +70,33 @@ export function mountStore(ctx: Ctx): Pane {
 
   // ---- views ----
   const unread = () => [...tickets.values()].some((t) => t.unread);
-  const header = () => `<div class="kh"><span class="lg">kova<em>.</em></span><span class="sp"></span>
+  const FULL = Boolean(ctx.full);
+  const header = () => `${FULL ? '<div class="kpromo">Free delivery on every order · 7-day easy returns · Pay instantly with UPI</div>' : ''}
+    <div class="kh"><div class="kin"><span class="lg">kova<em>.</em></span>
+    ${FULL ? '<div class="ksearch" aria-hidden="true">Search headphones, watches, speakers…</div>' : ''}<span class="sp"></span>
     <button data-go="home" data-t="nav:shop">Shop</button>
     <button data-go="orders" data-t="nav:orders">Orders${unread() ? '<span class="bdg" aria-label="new reply"></span>' : ''}</button>
-    <button class="cart" data-go="cart" data-t="cart">Cart ${cart ? 1 : 0}</button></div>`;
+    <button class="cart" data-go="cart" data-t="cart">Cart ${cart ? 1 : 0}</button></div></div>`;
+  const footer = () => !FULL ? '' : `<footer class="kfoot"><div class="kin">
+    <div><span class="lg">kova<em>.</em></span><p>Everyday tech, delivered fast. A fictional store for the TriageOS demo.</p></div>
+    <div><b>Shop</b><span>Audio</span><span>Wearables</span><span>Accessories</span></div>
+    <div><b>Help</b><span>Track an order</span><span>Returns &amp; refunds</span><span>Contact support</span></div>
+    <div><b>Kova</b><span>About</span><span>Careers</span><span>Privacy</span></div></div></footer>`;
 
   function render() {
     let b = '';
     if (view === 'home') {
-      b = `<div class="hero"><div><h3>Winter sound week</h3><p>Up to 30% off headphones and speakers</p></div>${art('head')}</div>
-        <div class="grid">${PRODUCTS.map((p) => `<button class="pc" data-go="prod" data-id="${p.id}" data-t="product:${p.id}">${art(p.k)}<b>${esc(p.n)}</b><span>${inr(p.p)}</span>${p.was ? `<s>${inr(p.was)}</s>` : ''}</button>`).join('')}</div>`;
+      b = `<div class="hero"><div><h3>Winter sound week</h3><p>Up to 30% off headphones and speakers</p>${FULL ? '<span class="kcta">Shop the sale</span>' : ''}</div>${art('head')}</div>
+        ${FULL ? '<div class="kcats"><span>All</span><span>Headphones</span><span>Wearables</span><span>Speakers</span><span>Bags</span><span>Home</span></div><h2 class="ksec">Bestsellers</h2>' : ''}
+        <div class="grid">${PRODUCTS.map((p) => `<button class="pc" data-go="prod" data-id="${p.id}" data-t="product:${p.id}">${art(p.k)}<b>${esc(p.n)}</b><span>${inr(p.p)}</span>${p.was ? `<s>${inr(p.was)}</s>` : ''}</button>`).join('')}</div>
+        ${FULL ? '<div class="ktrust"><div><b>Free delivery</b><span class="kmut">On every order, by Saturday</span></div><div><b>7-day returns</b><span class="kmut">Pickup from your door</span></div><div><b>UPI in one tap</b><span class="kmut">Instant refunds to UPI</span></div><div><b>24×7 support</b><span class="kmut">Priority help when it matters</span></div></div>' : ''}`;
     } else if (view === 'prod') {
       const p = product(arg);
-      b = `<div class="kimg">${art(p.k)}</div><div class="ktitle" style="margin-top:12px">${esc(p.n)}</div>
+      b = `<div class="pgrid"><div class="kimg">${art(p.k)}</div><div><div class="ktitle" style="margin-top:12px">${esc(p.n)}</div>
         <div class="kmut">★ 4.6 · 1,284 ratings · Free delivery by Saturday</div>
         <div class="sw">${p.sw.map((c, i) => `<i class="${i ? '' : 'on'}" style="background:${c}"></i>`).join('')}</div>
         <div class="krow"><span>Price</span><b>${inr(p.p)}${p.was ? ` <s class="kmut">${inr(p.was)}</s>` : ''}</b></div>
-        <div class="kstack"><button class="kbtn" data-go="add" data-id="${p.id}" data-t="add-to-cart:${p.id}">Add to cart</button><button class="kbtn ghost" data-go="home">Back to shop</button></div>`;
+        <div class="kstack"><button class="kbtn" data-go="add" data-id="${p.id}" data-t="add-to-cart:${p.id}">Add to cart</button><button class="kbtn ghost" data-go="home">Back to shop</button></div></div></div>`;
     } else if (view === 'cart') {
       const p = cart ? product(cart) : null;
       b = !p ? '<div class="ktitle">Your cart is empty</div><button class="kbtn ghost" data-go="home">Browse products</button>'
@@ -129,10 +139,10 @@ export function mountStore(ctx: Ctx): Pane {
       } else b = '<div class="kmut">Loading ticket…</div>';
     }
     const keep = ($('#kReply', kv) as HTMLInputElement | null)?.value || '';
-    kv.innerHTML = header() + `<div class="kb">${b}</div>`;
+    kv.innerHTML = header() + `<div class="kb v-${view}">${b}</div>` + footer();
     const r = $('#kReply', kv) as HTMLInputElement | null;
     if (r) r.value = keep;
-    if (view === 'ticket') kv.scrollTop = kv.scrollHeight;
+    if (view === 'ticket') { const kb = $('.kb', kv)!; kv.scrollTop = Math.max(0, kb.offsetTop + kb.offsetHeight - kv.clientHeight); }
     if (payStage === 'pin' || payStage === 'processing') renderSheet();
   }
 
@@ -159,7 +169,7 @@ export function mountStore(ctx: Ctx): Pane {
       sheet = el('div', 'paysheet');
       sheet.innerHTML = '<div class="shade"></div><div class="sheet" role="dialog" aria-label="UPI payment"></div>';
       vp.append(sheet);
-      if (!RM) gsap.from($('.sheet', sheet), { yPercent: 100, duration: 0.45, ease: 'power3.out' });
+      if (!RM) gsap.from($('.sheet', sheet), FULL ? { opacity: 0, y: 24, duration: 0.35, ease: 'power3.out' } : { yPercent: 100, duration: 0.45, ease: 'power3.out' });
     }
     $('.sheet', sheet)!.innerHTML = `<div class="kmut">Paying KOVA RETAIL</div><div class="ktitle" style="font-size:28px;margin:6px 0">${inr(p.p)}</div>
       <div class="kmut">Enter UPI PIN</div><div class="pin" data-t="upi-pin">${[0, 1, 2, 3].map((i) => `<i class="${i < pinDots ? 'on' : ''}"></i>`).join('')}</div>

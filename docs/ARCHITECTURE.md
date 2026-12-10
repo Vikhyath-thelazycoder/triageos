@@ -103,12 +103,16 @@ The file is made by `make replay` (`web/scripts/record-replay.mjs`): it starts a
 
 Vite + TypeScript, no framework. `web/` builds to `web/dist`, which the Docker image copies to `./public`; the gateway serves it with a strict CSP and an SPA fallback for the six routes only.
 
-| Route | Screens | Loads |
+| Route | What it is | Loads |
 |---|---|---|
-| `/` | landing, 3D triage core | ~10 KB JS first; Three.js chunk after the text paints |
-| `/stage` | Customer + API + Desk side by side (tabs below 1100 px; `B` projector zoom, `1/2/3` panes, `?big=1`) | shell chunk (GSAP) + Three.js |
-| `/store`, `/pipeline`, `/desk` | one screen each, same room | as `/stage` |
-| `/live` | audience phone form | ~11 KB JS: no GSAP, no Three.js |
+| `/` | landing, 3D triage core; **Start demo** opens `/admin` in a fresh private room | ~10 KB JS first; Three.js chunk after the text paints |
+| `/store` | **Laptop 1.** The Kova store as a full-window website (no TriageOS chrome); the ghost customer plays the scenario by itself. Without `?room=` it joins the `live` room | shell chunk (GSAP) |
+| `/admin` | **Laptop 2.** API screen + Desk with director controls side by side; top bar links: *Customer site ↗*, *Audience ↗* | shell chunk + Three.js |
+| `/live` | audience phone form (QR from the Desk) | ~11 KB JS: no GSAP, no Three.js |
+| `/stage` | all three screens in one window; used by the offline replay (`?replay=1`) | as `/admin` |
+| `/pipeline`, `/desk` | one screen each | as `/admin` |
+
+Presenting: laptop 1 opens `/store`, laptop 2 opens `/admin?room=live` (PIN), and the audience scans the QR. Open the customer site **before** pressing Play: a screen sees events from the moment it connects.
 
 - **One event bus** (`lib/bus.ts`): `EventSource` on `/api/rooms/:room/stream` (auto-reconnect with `Last-Event-ID`) or the replay player feed the same handlers, so live and offline runs share every line of screen code.
 - **Customer** (`screens/store.ts`): the fictional Kova store reacts to `scenario.step` events with a ghost cursor. Each action makes sure its prerequisite view is open (product page before *add to cart*, cart before *checkout*), and when the screen falls more than 700 ms behind the server timeline it skips cursor travel and typing to catch up.

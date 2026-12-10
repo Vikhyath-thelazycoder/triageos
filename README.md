@@ -39,6 +39,16 @@ make replay                               # re-record web/public/replay/hero.jso
 docker build -t triageos . && docker run -p 10000:10000 triageos
 ```
 
+## Presenting with two laptops
+
+| Screen | URL |
+|---|---|
+| Laptop 1: customer website | `https://triageos-kvpw.onrender.com/store` |
+| Laptop 2: API + Desk (admin) | `https://triageos-kvpw.onrender.com/admin?room=live` (asks for the Director PIN) |
+| Audience phones | QR button on the Desk, or `/live` |
+
+Open the customer site first, then press **Play** on the Desk.
+
 ## Docs
 
 Start with [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md). Specs: [PRD](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Part A](docs/PART_A_SHELL.md) · [Part B](docs/PART_B_UNIX_API.md) · [API](docs/API_CONTRACT.md) · [Design](docs/DESIGN.md) · [Security](docs/SECURITY.md) · [Deploy](docs/DEPLOY_RENDER.md).

@@ -57,18 +57,40 @@ try {
   await page.waitForTimeout(800);
   await shot(page, '01-landing');
 
-  // ---------------------------------------------------------------- hero story on the Stage
+  // ---------------------------------------------------------------- two laptops: admin (API + Desk) and the customer site
   await page.getByRole('link', { name: 'Start demo' }).click();
-  await page.waitForURL(/\/stage\?room=[a-z0-9]{10}/);
-  const store = page.locator('#p-store');
+  await page.waitForURL(/\/admin\?room=[a-z0-9]{10}/);
   const api = page.locator('#p-pipeline');
   const desk = page.locator('#p-desk');
+  const shop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(shop, 'store');
+  const store = shop.locator('#p-store');
+  await check('admin page: API + Desk side by side; nav links to the customer site and audience only', async () => {
+    await api.waitFor();
+    await desk.waitFor();
+    if (await page.locator('#p-store').count()) throw new Error('customer screen is on the admin page');
+    const names = (await page.locator('nav.links a').allTextContents()).map((t) => t.trim());
+    if (names.join('|') !== 'Customer site ↗|Audience ↗') throw new Error(`nav: ${names.join(', ')}`);
+    const href = await page.getByRole('link', { name: 'Customer site ↗' }).getAttribute('href');
+    await shop.goto(BASE + href);
+  });
+  await check('customer site is a full-page store: no TriageOS bar, header, products, footer', async () => {
+    await store.locator('.kh .lg').waitFor();
+    if (await shop.locator('header.top').count()) throw new Error('TriageOS bar shown on the store');
+    await store.locator('.pc').nth(5).waitFor();
+    await store.locator('.kfoot').waitFor();
+    const w = await store.locator('.kv').evaluate((e) => e.clientWidth);
+    if (w < 1400) throw new Error(`store is ${w}px wide, not full window`);
+  });
+  await shot(shop, '01b-store-home');
+  await page.waitForTimeout(500);
+  await desk.getByRole('button', { name: 'Play' }).click();
 
   await check('T-503 ghost customer buys the headphones (UPI) and gets two bank SMS', async () => {
     await store.getByText('Payment successful').waitFor({ timeout: 20000 });
     await store.locator('.sm').first().waitFor({ timeout: 8000 });
   });
-  await shot(page, '02-paid');
+  await shot(page, '02-paid'); await shot(shop, '02-paid-store');
 
   await check('T-504 API screen plays the real trace: fork, Naive Bayes bars, P1 verdict, Store ticket', async () => {
     await api.locator('.st b', { hasText: 'Spawn classifier' }).waitFor({ timeout: 40000 });
@@ -94,7 +116,7 @@ try {
     await store.locator('.msg.them', { hasText: 'refunding the extra one' }).waitFor({ timeout: 10000 });
     await desk.locator('.dm.cu', { hasText: 'lot of money' }).waitFor({ timeout: 20000 });
   });
-  await shot(page, '04-reply');
+  await shot(page, '04-reply'); await shot(shop, '04-reply-store');
 
   await check('T-505 refund ₹2,499 -> receipt on the customer screen + refund trace', async () => {
     const hint = desk.locator('.sugg button.hint', { hasText: 'Issue refund ₹2,499' });
@@ -103,7 +125,7 @@ try {
     await store.locator('.msg.rcpt', { hasText: '₹2,499 refunded' }).waitFor({ timeout: 10000 });
     await api.locator('.st b', { hasText: 'Bank refund call' }).waitFor({ timeout: 20000 });
   });
-  await shot(page, '05-refund');
+  await shot(page, '05-refund'); await shot(shop, '05-refund-store');
 
   await check('T-505 resolve flows to the customer, who rates 5 stars; CSAT updates', async () => {
     const hint = desk.locator('.sugg button.hint', { hasText: 'Resolve ticket' });
@@ -112,9 +134,9 @@ try {
     await store.locator('.tstat.done').waitFor({ timeout: 10000 });
     await desk.getByText('rated 5★').first().waitFor({ timeout: 20000 });
     await desk.locator('.m-csat', { hasText: '5.0★' }).waitFor();
-    await store.getByText('Delighted').waitFor({ timeout: 10000 });
+    await store.locator('.stars button.on').nth(4).waitFor({ timeout: 10000 });
   });
-  await shot(page, '06-resolved');
+  await shot(page, '06-resolved'); await shot(shop, '06-resolved-store');
 
   await check('T-404 live terminal shows event_tail lines from the C engine', async () => {
     await api.locator('.term div', { hasText: 'ticket.created' }).first().waitFor({ timeout: 5000 });
@@ -168,8 +190,8 @@ try {
   // ---------------------------------------------------------------- small screens, reduced motion, keyboard
   const small = await browser.newPage({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' });
   watch(small, 'stage-360');
-  await check('T-508 Stage at 360 px: tabs, one pane, no sideways scroll (reduced motion)', async () => {
-    await small.goto(`${BASE}/stage?room=${room}`);
+  await check('T-508 admin at 360 px: tabs, one pane, no sideways scroll (reduced motion)', async () => {
+    await small.goto(`${BASE}/admin?room=${room}`);
     await small.getByRole('tab', { name: 'Desk' }).click();
     await small.locator('#p-desk.show .qi').first().waitFor({ timeout: 8000 });
     const w = await small.evaluate(() => document.documentElement.scrollWidth);
@@ -177,13 +199,13 @@ try {
     const shown = await small.locator('.pane.show').count();
     if (shown !== 1) throw new Error(`${shown} panes visible`);
   });
-  await shot(small, '09-stage-360');
-  await check('T-508 keyboard: 1/2/3 switch panes on the Stage', async () => {
+  await shot(small, '09-admin-360');
+  await check('T-508 keyboard: 1/2 switch panes on the admin page', async () => {
     await small.locator('body').click({ position: { x: 5, y: 5 } });
     await small.keyboard.press('2');
-    await small.locator('#p-pipeline.show').waitFor();
+    await small.locator('#p-desk.show').waitFor();
     await small.keyboard.press('1');
-    await small.locator('#p-store.show').waitFor();
+    await small.locator('#p-pipeline.show').waitFor();
   });
 
   await check('T-506 live room: director controls ask for the PIN', async () => {

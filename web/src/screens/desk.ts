@@ -10,7 +10,7 @@ import type { Message, Ticket } from '../lib/types';
 import { $, $$, PC, PRIS, chip, clean, clock, el, esc, inr, now, prioNum, reducedMotion } from '../lib/util';
 
 export function mountDesk(ctx: Ctx): Pane {
-  const pane = createPane('desk', 3, 'Desk', 'Queue sorted by priority, then time left');
+  const pane = createPane('desk', location.pathname === '/admin' ? 2 : 3, 'Desk', location.pathname === '/admin' ? 'Open the customer site first, then press Play' : 'Queue sorted by priority, then time left');
   pane.el.classList.add('pane-desk');
   pane.body.innerHTML = `
     <div class="dir" aria-label="Director controls">

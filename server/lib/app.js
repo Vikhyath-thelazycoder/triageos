@@ -23,7 +23,7 @@ const HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-re
 // GSAP and the screens (no script can be injected through it).
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; "
   + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
-const PAGES = new Set(['/', '/stage', '/store', '/pipeline', '/desk', '/live']);   // the app's routes (web/src/main.ts)
+const PAGES = new Set(['/', '/admin', '/stage', '/store', '/pipeline', '/desk', '/live']);   // the app's routes (web/src/main.ts)
 
 class HttpError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }

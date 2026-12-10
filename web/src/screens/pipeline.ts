@@ -12,7 +12,7 @@ type Dir = 'in' | 'out' | 'sys';
 const DIR: Record<Trace['kind'], Dir> = { complaint: 'in', reply: 'out', refund: 'out', resolve: 'out', escalation: 'sys' };
 
 export function mountPipeline(ctx: Ctx): Pane {
-  const pane = createPane('pipeline', 2, 'API', 'Waiting for a request');
+  const pane = createPane('pipeline', location.pathname === '/admin' ? 1 : 2, 'API', 'Waiting for a request');
   pane.el.classList.add('pane-pipeline');
   pane.body.innerHTML = `
     <div class="core"><div class="call mono" aria-live="polite">idle</div>

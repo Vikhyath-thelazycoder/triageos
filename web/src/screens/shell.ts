@@ -1,4 +1,5 @@
-// App shell for /stage (three panes 30/40/30) and the single-pane routes /store, /pipeline, /desk.
+// App shell. /admin: API + Desk side by side (laptop 2). /store: the customer site alone,
+// full window, no TriageOS chrome (laptop 1). /stage: all three (offline replay). /pipeline, /desk: one each.
 // Below 1100 px the Stage shows one pane at a time with tabs that follow the action.
 import { Replay, connect, emit, on, type Recording } from '../lib/bus';
 import type { Ctx, Pane, PaneId } from '../lib/pane';
@@ -13,7 +14,9 @@ const NAMES: Record<PaneId, string> = { store: 'Customer', pipeline: 'API', desk
 export function mountShell(root: HTMLElement, panes: PaneId[], opts: { room: string; replay?: Recording }) {
   const stage = panes.length > 1;
   const offline = Boolean(opts.replay);
-  root.innerHTML = `<div class="app ${stage ? 'is-stage' : 'is-single'}">
+  const full = panes.length === 1 && panes[0] === 'store';
+  if (full) document.title = 'Kova · headphones, watches and more';
+  root.innerHTML = full ? `<div class="app is-full"><main class="stage"></main></div>` : `<div class="app ${stage ? 'is-stage' : 'is-single'} ${panes.length === 2 ? 'is-two' : ''}">
     <header class="top">${BRAND}
       <span class="roomtag" title="Room: every screen with this id sees the same story">${offline ? 'replay' : opts.room === 'live' ? 'live room' : `room ${esc(opts.room)}`}</span>
       <span class="conn" aria-live="polite"><i></i><span>connecting</span></span>
@@ -28,6 +31,7 @@ export function mountShell(root: HTMLElement, panes: PaneId[], opts: { room: str
   const ctx: Ctx = {
     room: opts.room,
     offline,
+    full,
     focus(p) {
       if (!stage || !follow() || innerWidth > 1100) return;
       if (Date.now() - lastFocus < 1200) return;            // don't flicker between panes
@@ -44,6 +48,8 @@ export function mountShell(root: HTMLElement, panes: PaneId[], opts: { room: str
   }
   $$('.tabs button', root).forEach((b) => (b.onclick = () => show(b.dataset.tab as PaneId)));
 
+  if (full) { if (opts.replay) new Replay(opts.replay).start(); else connect(opts.room); return; }
+
   // connection badge
   const conn = $('.conn', root)!;
   on('conn', ({ state }) => {
@@ -55,7 +61,7 @@ export function mountShell(root: HTMLElement, panes: PaneId[], opts: { room: str
   if (stage) addEventListener('keydown', (e) => {
     if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (k >= '1' && k <= '3') show(panes[Number(k) - 1]);
+    if (k >= '1' && k <= '3' && panes[Number(k) - 1]) show(panes[Number(k) - 1]);
     if (k === 'b') root.querySelector('.app')!.classList.toggle('big');
     if (k === 'f') { const f = $('.follow', root) as HTMLInputElement; f.checked = !f.checked; }
   });
@@ -66,10 +72,10 @@ export function mountShell(root: HTMLElement, panes: PaneId[], opts: { room: str
 }
 
 function linkList(room: string, offline: boolean) {
-  const q = offline ? '?replay=1' : `?room=${room}`;
-  return [['/stage', 'Stage'], ['/store', 'Customer'], ['/pipeline', 'API'], ['/desk', 'Desk']]
-    .map(([href, name]) => `<a href="${href}${q}" ${location.pathname === href ? 'aria-current="page"' : ''}>${name}</a>`).join('')
-    + (offline ? '' : `<a href="/live${room === 'live' ? '' : `?room=${room}`}">Audience</a>`);
+  if (offline) return '';
+  const q = room === 'live' ? '' : `?room=${room}`;
+  return `<a href="/store${q}" target="_blank" rel="noopener" title="The customer's website: open it on the customer laptop">Customer site ↗</a>`
+    + `<a href="/live${q}" target="_blank" rel="noopener" title="The audience form for phones">Audience ↗</a>`;
 }
 
 function startReplay(root: HTMLElement, rec: Recording) {

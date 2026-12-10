@@ -7,6 +7,8 @@ export type PaneId = 'store' | 'pipeline' | 'desk';
 export interface Ctx {
   room: string;
   offline: boolean;
+  /** /store: the customer site fills the window as a real website (no TriageOS chrome). */
+  full?: boolean;
   /** Bring a pane forward when the action moves there (Stage on narrow screens). */
   focus(p: PaneId): void;
 }
