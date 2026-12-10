@@ -31,7 +31,7 @@ As built (P4): plain `node:http`, no framework, no npm dependencies. Code: `serv
 In the `live` room only `POST /complaints` and reads are open to everyone; every desk, customer-reply, rating, director and reset call needs header `X-Admin-Pin` (5 wrong guesses per minute per IP, then `429`). Without `ADMIN_PIN` set, those calls are refused. In private rooms the visitor is director of their own room.
 
 Status codes: `201` created · `200` ok/duplicate · `204` no body · `400 bad_json` · `403 forbidden` · `404 not_found` · `405` · `409 already_refunded | not_resolved` · `413 too_large` · `415 unsupported` · `422 invalid` · `429 rate_limited | room_full` · `502 engine_error` · `504 engine_timeout`.
-Duplicates: the same `Idempotency-Key` (10 min) or the same text in the same room within 60 s returns `200 { duplicate: true, ticket }`.
+Duplicates: the same `Idempotency-Key` (10 min) or the same customer sending the same text in the same room within 60 s, returns `200 { duplicate: true, ticket }`.
 
 ## Ticket object
 

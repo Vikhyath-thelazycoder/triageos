@@ -94,17 +94,18 @@ Objective: REST + SSE over the C/shell engine, rooms for the shared link, scenar
 ## P5 · Frontend: the three screens
 Status: IN_PROGRESS · Depends: P4 (can start on mocked SSE) · Paths: web/ · Flags: design, browser · Evidence: —
 Objective: An award-quality interactive demo. Spec: [PRD.md](PRD.md) + [DESIGN.md](DESIGN.md). Prototype artifact approved first.
+As built: [ARCHITECTURE.md §8](ARCHITECTURE.md#8-frontend-as-built-p5). Evidence: `make test-web` 17/17 (2026-12-10). T-506 waits on a projector check at 8 m (P7 rehearsal).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-501 | Design tokens, type, components, theme | READY_FOR_VERIFICATION | — | design | — | DESIGN.md | visual check | Matches prototype |
-| T-502 | Landing `/` with 3D triage core (Three.js) + Start demo + QR | PLANNED | T-501 | design | — | 3D hero | 60 fps on laptop | Loads < 3 s warm |
-| T-503 | Customer screen `/store`: Kova store, ghost cursor engine, typing, bank SMS toast | PLANNED | T-501 | media/demo | — | — | scenario playback | Hero scenario plays |
-| T-504 | API screen `/pipeline`: step rail, request/response JSON, syscall trace, live terminal | PLANNED | T-404 | — | no secrets shown | — | trace render | Every step lights in order |
-| T-505 | Desk screen `/desk`: queue sorted by priority, SLA rings, reply composer, director controls | PLANNED | T-403 | — | PIN gate | — | lifecycle | Resolve flows to customer |
-| T-506 | Stage `/stage` (projector: 3 panes) + Audience `/live` (phone form) | PLANNED | T-503…T-505 | — | rate limit | big type | projector check | Readable from 8 m |
-| T-507 | Offline replay mode from a recorded real run (JSON) | PLANNED | T-504 | — | — | — | network off | Full demo with no server |
-| T-508 | Reduced-motion, keyboard, mobile layouts | PLANNED | T-503…T-506 | — | — | a11y | browser check | No layout break at 360 px |
+| T-501 | Design tokens, type, components, theme | VERIFIED | — | design | — | DESIGN.md | visual check | Matches prototype |
+| T-502 | Landing `/` with 3D triage core (Three.js) + Start demo + QR | VERIFIED | T-501 | design | — | 3D hero | 60 fps on laptop | Loads < 3 s warm |
+| T-503 | Customer screen `/store`: Kova store, ghost cursor engine, typing, bank SMS toast | VERIFIED | T-501 | media/demo | — | — | scenario playback | Hero scenario plays |
+| T-504 | API screen `/pipeline`: step rail, request/response JSON, syscall trace, live terminal | VERIFIED | T-404 | — | no secrets shown | — | trace render | Every step lights in order |
+| T-505 | Desk screen `/desk`: queue sorted by priority, SLA rings, reply composer, director controls | VERIFIED | T-403 | — | PIN gate | — | lifecycle | Resolve flows to customer |
+| T-506 | Stage `/stage` (projector: 3 panes) + Audience `/live` (phone form) | READY_FOR_VERIFICATION | T-503…T-505 | — | rate limit | big type | projector check | Readable from 8 m |
+| T-507 | Offline replay mode from a recorded real run (JSON) | VERIFIED | T-504 | — | — | — | network off | Full demo with no server |
+| T-508 | Reduced-motion, keyboard, mobile layouts | VERIFIED | T-503…T-506 | — | — | a11y | browser check | No layout break at 360 px |
 
 ## P6 · Deploy
 Status: PLANNED · Depends: P5 · Paths: Dockerfile, render.yaml · Flags: release · Evidence: —
@@ -248,3 +249,26 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-10 | P3: VERIFIED → IN_PROGRESS |
 | 2026-12-10 | P3: IN_PROGRESS → READY_FOR_VERIFICATION |
 | 2026-12-10 | P3: READY_FOR_VERIFICATION → VERIFIED (evidence: all tasks VERIFIED; make test macOS + Debian) |
+| 2026-12-10 | T-501: READY_FOR_VERIFICATION → IN_PROGRESS |
+| 2026-12-10 | T-501: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-501: READY_FOR_VERIFICATION → VERIFIED (evidence: styles.css tokens from prototype; screenshots reviewed (e2e SHOTS); web e2e (npm run e2e) 16/16 on 2026-12-10) |
+| 2026-12-10 | T-502: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-502: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-502: READY_FOR_VERIFICATION → VERIFIED (evidence: web e2e (npm run e2e) 16/16 on 2026-12-10: landing title+3 CTAs+3D core in <3 s; three.js lazy chunk) |
+| 2026-12-10 | T-503: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-503: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-503: READY_FOR_VERIFICATION → VERIFIED (evidence: web e2e (npm run e2e) 16/16 on 2026-12-10: ghost customer buys via UPI, bank SMS, ticket thread, rating) |
+| 2026-12-10 | T-504: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-504: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-504: READY_FOR_VERIFICATION → VERIFIED (evidence: web e2e (npm run e2e) 16/16 on 2026-12-10: real trace with fork() step, NB bars, P1 verdict, live event_tail terminal; no paths (hidePaths)) |
+| 2026-12-10 | T-505: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-505: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-505: READY_FOR_VERIFICATION → VERIFIED (evidence: web e2e (npm run e2e) 16/16 on 2026-12-10: queue/SLA rings, reply, refund once, resolve, CSAT, rush sorted P0 first, live-room PIN dialog) |
+| 2026-12-10 | T-507: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-507: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-507: READY_FOR_VERIFICATION → VERIFIED (evidence: web e2e (npm run e2e) 16/16 on 2026-12-10: /stage?replay=1 from static files only, 0 API calls; hero.json recorded by web/scripts/record-replay.mjs) |
+| 2026-12-10 | T-508: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-508: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-10 | T-508: READY_FOR_VERIFICATION → VERIFIED (evidence: web e2e (npm run e2e) 16/16 on 2026-12-10: 360 px Stage tabs/no h-scroll with reduced motion; keys 1/2/3) |
+| 2026-12-10 | T-506: PLANNED → IN_PROGRESS |
+| 2026-12-10 | T-506: IN_PROGRESS → READY_FOR_VERIFICATION |

@@ -1,9 +1,9 @@
 schema_version: 1
 plan_path: docs/IMPLEMENTATION_PLAN.md
-plan_sha256: 176c5af2c3aa3148b15d9a35253e05fbd822d6082f08509d6901fb361000eef4
-plan_size: 21522
-plan_mtime_ns: 1796925489877077099
-built: '2026-12-10T17:58:09+00:00'
+plan_sha256: 271da2816e631992fb65046824e637e2765f025ad5ecdd624b4dcf985b5a764f
+plan_size: 23782
+plan_mtime_ns: 1796927188530355787
+built: '2026-12-10T18:26:28+00:00'
 current_phase: P5
 phases:
 - phase_id: P1
@@ -156,32 +156,32 @@ phases:
   objective: 'An award-quality interactive demo. Spec: [PRD.md](PRD.md) + [DESIGN.md](DESIGN.md). Prototype artifact approved
     first.'
   active_tasks:
-  - T-501
+  - T-506
   tasks:
   - id: T-501
     title: Design tokens, type, components, theme
-    status: READY_FOR_VERIFICATION
+    status: VERIFIED
   - id: T-502
     title: Landing `/` with 3D triage core (Three.js) + Start demo + QR
-    status: PLANNED
+    status: VERIFIED
   - id: T-503
     title: 'Customer screen `/store`: Kova store, ghost cursor engine, typing, bank SMS toast'
-    status: PLANNED
+    status: VERIFIED
   - id: T-504
     title: 'API screen `/pipeline`: step rail, request/response JSON, syscall trace, live terminal'
-    status: PLANNED
+    status: VERIFIED
   - id: T-505
     title: 'Desk screen `/desk`: queue sorted by priority, SLA rings, reply composer, director controls'
-    status: PLANNED
+    status: VERIFIED
   - id: T-506
     title: 'Stage `/stage` (projector: 3 panes) + Audience `/live` (phone form)'
-    status: PLANNED
+    status: READY_FOR_VERIFICATION
   - id: T-507
     title: Offline replay mode from a recorded real run (JSON)
-    status: PLANNED
+    status: VERIFIED
   - id: T-508
     title: Reduced-motion, keyboard, mobile layouts
-    status: PLANNED
+    status: VERIFIED
   dependencies:
   - P4 (can start on mocked SSE)
   affected_paths:
@@ -193,7 +193,7 @@ phases:
   evidence_pointer: null
   section:
     start: 7924
-    end: 9611
+    end: 9618
 - phase_id: P6
   phase_name: Deploy
   status: PLANNED
@@ -220,8 +220,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 9611
-    end: 10281
+    start: 9618
+    end: 10288
 - phase_id: P7
   phase_name: Verification and rehearsal
   status: PLANNED
@@ -250,8 +250,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 10281
-    end: 11107
+    start: 10288
+    end: 11114
 - phase_id: P8
   phase_name: Presentation (10 slides, SVIT)
   status: PLANNED
@@ -271,8 +271,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11107
-    end: 11612
+    start: 11114
+    end: 11619
 - phase_id: P9
   phase_name: Report / case study (last)
   status: PLANNED
@@ -298,5 +298,5 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 11612
-    end: 12374
+    start: 11619
+    end: 12381

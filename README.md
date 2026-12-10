@@ -27,9 +27,13 @@ sla_daemon (C) ─SIGALRM tick─► scans tickets ─FIFO─► gateway ─► 
 ## Run locally (macOS or Linux)
 
 ```sh
-make -C csrc test                        # C engine, warnings are errors
-PUBLIC_DIR=prototype node server/index.js # http://localhost:10000
-sh tests/smoke.sh                        # health, static, 404, traversal, bad URL
+make test                                 # C, shell, engine, API and smoke tests
+(cd web && npm ci && npm run build)       # the frontend -> web/dist
+PUBLIC_DIR=web/dist node server/index.js  # http://localhost:10000
+make test-web                             # browser suite (Playwright) against the real gateway
+make replay                               # re-record web/public/replay/hero.json
+
+# frontend with hot reload: node server/index.js, then cd web && npm run dev
 
 # or the same image Render runs:
 docker build -t triageos . && docker run -p 10000:10000 triageos

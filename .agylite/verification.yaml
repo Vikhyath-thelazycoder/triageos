@@ -106,3 +106,34 @@ results:
   result: VERIFIED
   evidence: all tasks VERIFIED; make test macOS + Debian
   at: '2026-12-10T17:58:09+00:00'
+- task: T-501
+  result: VERIFIED
+  evidence: styles.css tokens from prototype; screenshots reviewed (e2e SHOTS); web e2e (npm run e2e) 16/16 on 2026-12-10
+  at: '2026-12-10T18:26:27+00:00'
+- task: T-502
+  result: VERIFIED
+  evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: landing title+3 CTAs+3D core in <3 s; three.js lazy chunk'
+  at: '2026-12-10T18:26:27+00:00'
+- task: T-503
+  result: VERIFIED
+  evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: ghost customer buys via UPI, bank SMS, ticket thread, rating'
+  at: '2026-12-10T18:26:27+00:00'
+- task: T-504
+  result: VERIFIED
+  evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: real trace with fork() step, NB bars, P1 verdict, live event_tail
+    terminal; no paths (hidePaths)'
+  at: '2026-12-10T18:26:27+00:00'
+- task: T-505
+  result: VERIFIED
+  evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: queue/SLA rings, reply, refund once, resolve, CSAT, rush sorted P0
+    first, live-room PIN dialog'
+  at: '2026-12-10T18:26:28+00:00'
+- task: T-507
+  result: VERIFIED
+  evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: /stage?replay=1 from static files only, 0 API calls; hero.json recorded
+    by web/scripts/record-replay.mjs'
+  at: '2026-12-10T18:26:28+00:00'
+- task: T-508
+  result: VERIFIED
+  evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: 360 px Stage tabs/no h-scroll with reduced motion; keys 1/2/3'
+  at: '2026-12-10T18:26:28+00:00'

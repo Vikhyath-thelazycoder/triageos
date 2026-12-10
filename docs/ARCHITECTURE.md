@@ -11,7 +11,7 @@ flowchart LR
     L[Audience /live]
   end
   subgraph Render container (Debian)
-    G[Node gateway\nExpress + SSE + scenario engine]
+    G[Node gateway\nnode:http + SSE + scenario engine]
     W[triage_worker (C)]
     T[triage.sh + nb.tsv (awk NB)]
     S[(tickets.dat\nfixed-size records)]
@@ -91,8 +91,29 @@ Messages and replies live in gateway memory per room (they are chat, not engine 
 
 `/stage?replay=1` loads `web/public/replay/hero.json`, a recorded list of real SSE events with relative timestamps, and plays them through the same client event bus. With Wi-Fi off, the screens behave as if the server were there. The badge "Replay of a real run recorded on <date>" stays visible.
 
+The file is made by `make replay` (`web/scripts/record-replay.mjs`): it starts a gateway on a scratch `DATA_DIR`, opens the room's SSE stream, runs the hero scenario at full speed, answers each `wait` step through the API the way a presenter would (typing, reply, refund, resolve) and saves every frame with its offset in ms. The replay player (`Replay` in `web/src/lib/bus.ts`) emits those frames on a `requestAnimationFrame` clock with pause, 1/2/3× and restart; desk actions only show "Replay mode". The browser suite serves `web/dist` from a static server that fails every `/api` call and checks that the story still ends resolved and rated.
+
 ## 7. Portability (Mac ↔ Debian)
 
 - Scripts use `#!/bin/sh` and POSIX only: no `sed -i`, no `date -d`, no `grep -P`; epoch from `date +%s`.
 - C uses `_POSIX_C_SOURCE 200809L`; `setitimer` and `fcntl` locks behave the same on both. No `signalfd`, no `epoll`.
 - `make` detects `cc`; Docker image is the reference environment.
+
+## 8. Frontend (as built, P5)
+
+Vite + TypeScript, no framework. `web/` builds to `web/dist`, which the Docker image copies to `./public`; the gateway serves it with a strict CSP and an SPA fallback for the six routes only.
+
+| Route | Screens | Loads |
+|---|---|---|
+| `/` | landing, 3D triage core | ~10 KB JS first; Three.js chunk after the text paints |
+| `/stage` | Customer + API + Desk side by side (tabs below 1100 px; `B` projector zoom, `1/2/3` panes, `?big=1`) | shell chunk (GSAP) + Three.js |
+| `/store`, `/pipeline`, `/desk` | one screen each, same room | as `/stage` |
+| `/live` | audience phone form | ~11 KB JS: no GSAP, no Three.js |
+
+- **One event bus** (`lib/bus.ts`): `EventSource` on `/api/rooms/:room/stream` (auto-reconnect with `Last-Event-ID`) or the replay player feed the same handlers, so live and offline runs share every line of screen code.
+- **Customer** (`screens/store.ts`): the fictional Kova store reacts to `scenario.step` events with a ghost cursor. Each action makes sure its prerequisite view is open (product page before *add to cart*, cart before *checkout*), and when the screen falls more than 700 ms behind the server timeline it skips cursor travel and typing to catch up.
+- **API** (`screens/pipeline.ts`): plays each `trace` step by step (faster when traces queue up or speed ≥ 3×) and shows the request body, the Naive Bayes scores, the response and the `event_tail` terminal. The gateway strips install paths from trace text.
+- **Desk** (`screens/desk.ts`): queue sorted by status, priority, due time (FLIP animation); SLA rings use the server clock from `hello`; suggestions highlight what a `wait` step needs; director controls; Hide; QR for the audience link.
+- **Room**: `?room=` → `sessionStorage` → `POST /api/rooms`. The `live` room asks for the Director PIN in a dialog on the first 403 and retries once; the PIN is kept in `sessionStorage` only.
+- **Tests**: `make test-web` runs `web/e2e/demo.e2e.mjs` (Playwright, 17 checks) against a real gateway and C engine.
+

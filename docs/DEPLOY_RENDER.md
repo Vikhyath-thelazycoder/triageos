@@ -43,7 +43,7 @@ services:
 1. `git init`, commit, create a public GitHub repo `triageos`, push.
 2. Render → New → Blueprint → pick the repo → set `ADMIN_PIN` → Deploy.
 3. Run `shell/api_health.sh -u https://triageos.onrender.com`.
-4. Record the offline replay: open `/stage?record=1`, run the hero scenario, download `hero.json`, commit it to `web/public/replay/`.
+4. The offline replay `web/public/replay/hero.json` is already committed. To refresh it, run `make replay` (the hero scenario against a local gateway, with the script acting as presenter) and commit the file.
 
 ## Free-tier facts to plan around
 

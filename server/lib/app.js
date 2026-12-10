@@ -7,7 +7,7 @@ import * as engine from './engine.js';
 import { LIVE, MAX_MESSAGES, MAX_TICKETS, Rooms, validRoom } from './rooms.js';
 import { Run, SCENARIOS, rushSteps, scenarioList } from './scenarios.js';
 
-const VERSION = process.env.npm_package_version || '0.4.0';
+const VERSION = process.env.npm_package_version || '0.5.0';
 const SCALE = Number(process.env.SCENARIO_SCALE) || 1;
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';      // Render: set 1, client IP is last in X-Forwarded-For
 const LIMITS = {
@@ -16,13 +16,14 @@ const LIMITS = {
   write: Number(process.env.RATE_WRITES) || 120,
   pin: 5,                                                 // wrong PIN attempts
 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 const HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' };
-// shortcut: the prototype page has an inline script and loads GSAP/Three from cdnjs; tighten
-// script-src to 'self' when the Vite build replaces it (P5).
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
-  + "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
-  + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+// The Vite build ships no inline scripts and self-hosts fonts and libraries: scripts come
+// only from this origin. Styles keep 'unsafe-inline' for style="" attributes set by
+// GSAP and the screens (no script can be injected through it).
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; "
+  + "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
+const PAGES = new Set(['/', '/stage', '/store', '/pipeline', '/desk', '/live']);   // the app's routes (web/src/main.ts)
 
 class HttpError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
@@ -123,6 +124,8 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
   }
 
   const step = (name, where, extra = {}) => ({ name, where, ...extra });
+  // "sh /app/shell/triage.sh" -> "sh shell/triage.sh": the screen shows the program, not the install path
+  const hidePaths = (s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, typeof v === 'string' ? v.split(`${engine.ROOT}/`).join('') : v]));
   function trace(kind, rid, t0, steps) {
     return { request_id: rid, kind, total_us: Number((process.hrtime.bigint() - t0) / 1000n),
       steps: steps.map((s, i) => ({ n: i + 1, ...s })) };
@@ -131,7 +134,8 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
   const minutes = (sec) => (sec < 90 ? '1 minute' : `${Math.round(sec / 60)} minutes`);
 
   // ---------------------------------------------------------------- complaints
-  async function createComplaint(room, body, { ip, key, via = 'api', rid = reqId(), bytes = 0 } = {}) {
+  async function createComplaint(room, body, { ip, key, via = 'api', rid = reqId(), bytes } = {}) {
+    bytes ??= Buffer.byteLength(JSON.stringify({ room: room.id, ...body }));   // scenario steps never crossed HTTP
     const t0 = process.hrtime.bigint();
     const txt = text(body.text, 10, 1000);
     const customer = body.customer == null || body.customer === '' ? 'Guest' : text(body.customer, 1, 40, 'customer');
@@ -142,8 +146,9 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
     }
     if (key !== undefined && (typeof key !== 'string' || !/^[\w.:-]{1,64}$/.test(key))) fail(422, 'invalid', 'Idempotency-Key must be 1–64 of A-Z a-z 0-9 _ . : -');
 
-    // duplicate: same Idempotency-Key, or the same text in this room within 60 s
-    const norm = txt.toLowerCase().replace(/\s+/g, ' ');
+    // duplicate: same Idempotency-Key, or the same customer sending the same text in this room
+    // within 60 s (two audience members tapping the same problem are two tickets)
+    const norm = `${customer.toLowerCase()}|${txt.toLowerCase().replace(/\s+/g, ' ')}`;
     const now = Date.now();
     for (const [k, v] of room.idem) if (now - v.at > 10 * 60_000) room.idem.delete(k);
     for (const [k, v] of room.recent) if (now - v.at > 60_000) room.recent.delete(k);
@@ -174,7 +179,7 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
         step('Validate', 'gateway', { detail: `${[...txt].length} chars, room ${room.id}, control characters stripped` }),
         step('Duplicate check', 'gateway', { detail: key ? `Idempotency-Key ${key} is new; no same text in 60 s` : 'no same text in 60 s' }),
         step('Run engine', 'gateway', { call: `execFile("bin/triage_worker", ["${room.id}"]) + stdin`, ret: r.pid, us: r.us, detail: 'no shell; text on stdin only' }),
-        ...out.trace.steps.map(({ n, ...s }) => (s.name === 'Naive Bayes' ? { ...s, scores: out.scores } : s)),
+        ...out.trace.steps.map(({ n, ...s }) => ({ ...hidePaths(s), ...(s.name === 'Naive Bayes' && { scores: out.scores }) })),
         step('Auto-reply', 'gateway', { detail: `"We've got your complaint (${id})…" to ${customer}` }),
         step('SLA timer', 'sla_daemon.c', { call: 'setitimer + SIGALRM, every 1 s', detail: `${ticket.priority}: due in ${sec} s` }),
       ]);
@@ -379,7 +384,7 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
     const inr = `₹${amount.toLocaleString('en-IN')}`;
     room.emit('trace', trace('refund', rid, t0, [
       step('Request received', 'gateway', { detail: `POST /api/payments/refund ${bytes} B` }),
-      step('Validate', 'gateway', { detail: `${inr} on ${order || id}; reason: ${reason}` }),
+      step('Validate', 'gateway', { detail: `${inr} for ${id}${order ? ` (${order})` : ''}; reason: ${reason}` }),
       step('Verify duplicate debit', 'gateway', { detail: `${t.category} ticket, not refunded before (simulated statement)` }),
       step('Refund lock', 'ticketctl.c', { call: 'fcntl(F_SETLKW) + lseek + write(512)', us: u.us, detail: 'refunded = 1; a second click finds it set' }),
       step('Bank refund call', 'bank (simulated)', { detail: `POST /refunds ${inr} -> 200` }),
@@ -489,11 +494,13 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
     const rel = normalize(decoded.replace(/^[/\\]+/, ''));
     const file = resolve(PUBLIC, rel === '.' ? 'index.html' : rel);
     if (!file.startsWith(PUBLIC + sep)) return send(res, 403, { code: 'forbidden', message: 'Path outside public dir' });
-    const h = { 'Content-Security-Policy': CSP, 'Cache-Control': 'no-cache' };
+    // Vite puts a content hash in every /assets/ name, so those never change
+    const h = { 'Content-Security-Policy': CSP, 'Cache-Control': rel.startsWith(`assets${sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache' };
     try {
       return send(res, 200, await readFile(file), TYPES[extname(file)] || 'application/octet-stream', h);
     } catch {
-      // shortcut: single-page fallback; fine until the Vite app adds real routes (P5)
+      // single-page app: its routes get index.html; anything else (a stale asset) is a real 404
+      if (!PAGES.has(pathname.replace(/\/+$/, '') || '/')) return send(res, 404, { code: 'not_found', message: 'No such file' });
       try { return send(res, 200, await readFile(join(PUBLIC, 'index.html')), TYPES['.html'], h); }
       catch { return send(res, 404, { code: 'not_found', message: 'No such file' }); }
     }

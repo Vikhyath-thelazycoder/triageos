@@ -47,7 +47,7 @@ export const SCENARIOS = {
     steps: [
       s('navigate', '/store', 1200), s('mood', 'happy', 300),
       s('hover', 'product:aero-anc'), s('hover', 'product:pulse-watch'),
-      s('click', 'add-to-cart:aero-anc'), s('mood', 'excited', 300),
+      s('click', 'product:aero-anc'), s('click', 'add-to-cart:aero-anc'), s('mood', 'excited', 300),
       s('click', 'checkout'), s('click', 'pay-upi'), type('upi-pin', '••••'), s('click', 'pay-confirm', 1500),
       s('notify', 'sms', 1200, { text: '₹2,499 debited from A/c XX4821 to Kova via UPI' }),
       s('notify', 'sms', 1500, { text: '₹2,499 debited from A/c XX4821 to Kova via UPI' }),
@@ -83,7 +83,8 @@ export const SCENARIOS = {
 };
 
 export const scenarioList = () => Object.entries(SCENARIOS)
-  .map(([name, sc]) => ({ name, title: sc.title, customer: sc.customer, steps: sc.steps.length }));
+  .map(([name, sc]) => ({ name, title: sc.title, customer: sc.customer, order_id: sc.order_id,
+    text: sc.steps.find((x) => x.action === 'submit')?.text, steps: sc.steps.length }));
 
 // Rush hour: n complaints in random order within 3 s (PRD §6).
 export function rushSteps(n) {
@@ -169,7 +170,7 @@ export class Run {
   emit(step, result) {
     const { action, target = null, text, duration } = step;
     this.room.emit('scenario.step', {
-      run_id: this.id, name: this.name, step: this.i, of: this.steps.length, state: this.state,
+      run_id: this.id, name: this.name, step: this.i, of: this.steps.length, state: this.state, speed: this.speed,
       action, target, ...(text !== undefined && { text }), ...(duration && { duration: Math.round((duration * SCALE) / this.speed) }),
       ...(result && result),
     });

@@ -1,8 +1,8 @@
-written: '2026-12-10T17:58:09+00:00'
+written: '2026-12-10T18:30:30+00:00'
 session: null
-done: 'P3 committed 6f94e5e. P4: node:http gateway (server/lib app/engine/rooms/scenarios), REST+SSE+scenarios+rooms+PIN;
-  ticketctl -r/priority/resolve-all/exit 4; make test: API 14/14, engine 19/19, shell 15/15, smoke 6/6 on macOS + Debian Node
-  20; docker ok'
-left: P4 uncommitted
-next: 'P5: Vite + TS frontend (store, pipeline, desk, stage, live) on the SSE events and scenario.step actions in API_CONTRACT.md;
-  tighten CSP script-src to self'
+done: 'P5 frontend built: Vite/TS app (landing, Stage with Customer/API/Desk, /live), offline replay recorded from a real
+  run (make replay), route code-splitting, strict CSP (script-src self), Docker web build stage, word filter + director Hide,
+  browser suite 17/17 (make test-web); make test all green; image verified.'
+left: T-506 projector readability check at 8 m (P7). Fill web/src/config.ts (repo URL, team). Phase 5 not committed yet.
+next: Commit P5 after user approval, then P6 deploy to Render (push repo, Blueprint, ADMIN_PIN, api_health.sh against the
+  live URL).

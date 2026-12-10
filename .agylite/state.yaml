@@ -14,9 +14,9 @@ verification:
   browser_verification: enabled
   simulator_recording_loop: disabled
   last: &id001
-    task: P3
+    task: T-508
     result: VERIFIED
-    evidence: all tasks VERIFIED; make test macOS + Debian
-    at: '2026-12-10T17:58:09+00:00'
+    evidence: 'web e2e (npm run e2e) 16/16 on 2026-12-10: 360 px Stage tabs/no h-scroll with reduced motion; keys 1/2/3'
+    at: '2026-12-10T18:26:28+00:00'
   last_task: *id001
-updated: '2026-12-10T17:58:09+00:00'
+updated: '2026-12-10T18:26:28+00:00'

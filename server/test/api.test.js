@@ -132,8 +132,10 @@ test('T-402 complaint -> 201 ticket + trace; stream gets trace, ticket.created, 
   assert.equal(again.body.duplicate, true);
   assert.equal(again.body.ticket.id, t.id);
   const same = await complain(room);
-  assert.equal(same.status, 200, 'same text within 60 s is a duplicate');
+  assert.equal(same.status, 200, 'same customer, same text within 60 s is a duplicate');
   assert.equal(same.body.ticket.id, t.id);
+  const other = await complain(room, { customer: 'Arjun Mehta' });
+  assert.equal(other.status, 201, 'another customer with the same text gets their own ticket');
 });
 
 test('T-402 validation and errors carry code, message, request_id', async () => {
