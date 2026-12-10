@@ -108,12 +108,12 @@ As built: [ARCHITECTURE.md §8](ARCHITECTURE.md#8-frontend-as-built-p5). Evidenc
 | T-508 | Reduced-motion, keyboard, mobile layouts | VERIFIED | T-503…T-506 | — | — | a11y | browser check | No layout break at 360 px |
 
 ## P6 · Deploy
-Status: PLANNED · Depends: P5 · Paths: Dockerfile, render.yaml · Flags: release · Evidence: —
+Status: IN_PROGRESS · Depends: P5 · Paths: Dockerfile, render.yaml · Flags: release · Evidence: —
 Objective: Public URL on Render free tier. Steps: [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-601 | Push to GitHub, connect Render blueprint | PLANNED | P5 | engineering/release | env secrets | — | — | Build green |
+| T-601 | Push to GitHub, connect Render blueprint | IN_PROGRESS | P5 | engineering/release | env secrets | — | — | Build green |
 | T-602 | `api_health.sh` against the public URL | PLANNED | T-601 | — | — | — | script | All 200 |
 | T-603 | Record offline replay file from the live server | PLANNED | T-601 | — | — | — | — | Replay matches live |
 
@@ -272,3 +272,5 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-10 | T-508: READY_FOR_VERIFICATION → VERIFIED (evidence: web e2e (npm run e2e) 16/16 on 2026-12-10: 360 px Stage tabs/no h-scroll with reduced motion; keys 1/2/3) |
 | 2026-12-10 | T-506: PLANNED → IN_PROGRESS |
 | 2026-12-10 | T-506: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-11 | T-601: PLANNED → IN_PROGRESS |
+| 2026-12-11 | P6: PLANNED → IN_PROGRESS (roll-up from T-601) |

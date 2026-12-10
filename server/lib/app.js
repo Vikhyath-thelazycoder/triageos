@@ -246,6 +246,9 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
     return { status: 201, body: { room: r.id } };
   });
 
+  // TEMP (P6): shows the caller its own proxy headers, to pick the client-IP rule on Render
+  route('GET', '/api/whoami', ({ req, ip }) => ({ body: { ip, peer: req.socket.remoteAddress, xff: req.headers['x-forwarded-for'] ?? null,
+    cf_connecting_ip: req.headers['cf-connecting-ip'] ?? null, true_client_ip: req.headers['true-client-ip'] ?? null, x_real_ip: req.headers['x-real-ip'] ?? null } }));
   route('GET', '/api/scenarios', () => ({ body: { scenarios: scenarioList() } }));
 
   route('POST', '/api/complaints', async ({ body, req, ip, rid, bytes }) => {
