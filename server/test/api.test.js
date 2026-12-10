@@ -260,6 +260,12 @@ test('SECURITY per-IP complaint limit: 10 per minute', async () => {
   for (let i = 0; i < 11; i++) codes.push((await complain(room, { text: `${S1} (attempt ${i})` }, { ip })).status);
   assert.deepEqual(codes.slice(0, 10), Array(10).fill(201));
   assert.equal(codes[10], 429);
+  // behind Cloudflare (Render) the key is CF-Connecting-IP, even when X-Forwarded-For changes per hop
+  const cf = freshIp();
+  const viaCf = [];
+  for (let i = 0; i < 11; i++) viaCf.push((await complain(room, { text: `${S1} (cf ${i})`, customer: 'Cf' }, { headers: { 'CF-Connecting-IP': cf } })).status);
+  assert.deepEqual(viaCf.slice(0, 10), Array(10).fill(201));
+  assert.equal(viaCf[10], 429);
 });
 
 test('T-404 SLA breach: sla_daemon SIGALRM -> FIFO -> ticket.escalated on the stream', async () => {

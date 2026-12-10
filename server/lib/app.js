@@ -9,7 +9,7 @@ import { Run, SCENARIOS, rushSteps, scenarioList } from './scenarios.js';
 
 const VERSION = process.env.npm_package_version || '0.5.0';
 const SCALE = Number(process.env.SCENARIO_SCALE) || 1;
-const TRUST_PROXY = process.env.TRUST_PROXY === '1';      // Render: set 1, client IP is last in X-Forwarded-For
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';      // Render: set 1 (see clientIp)
 const LIMITS = {
   complaint: Number(process.env.RATE_COMPLAINTS) || 10,   // per IP per minute (SECURITY.md)
   rush: Number(process.env.RATE_RUSH) || 3,
@@ -67,8 +67,14 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
   // ---------------------------------------------------------------- helpers
   const reqId = () => `req_${randomBytes(3).toString('hex')}`;
 
+  // Behind Render the chain is Cloudflare -> Render edge -> container. Measured on the live
+  // service: X-Forwarded-For = "<client>, <Cloudflare>, <Render internal>", and the last entry
+  // changes per request, so it cannot key a rate limit. Cloudflare sets CF-Connecting-IP to the
+  // real client and refuses requests that try to supply it, so that header comes first.
   function clientIp(req) {
     if (TRUST_PROXY) {
+      const cf = String(req.headers['cf-connecting-ip'] || '').trim();
+      if (cf) return cf;
       const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
       if (xff.length) return xff[xff.length - 1];
     }
@@ -246,9 +252,6 @@ export function createApp({ publicDir = join(engine.ROOT, 'public'), daemon = tr
     return { status: 201, body: { room: r.id } };
   });
 
-  // TEMP (P6): shows the caller its own proxy headers, to pick the client-IP rule on Render
-  route('GET', '/api/whoami', ({ req, ip }) => ({ body: { ip, peer: req.socket.remoteAddress, xff: req.headers['x-forwarded-for'] ?? null,
-    cf_connecting_ip: req.headers['cf-connecting-ip'] ?? null, true_client_ip: req.headers['true-client-ip'] ?? null, x_real_ip: req.headers['x-real-ip'] ?? null } }));
   route('GET', '/api/scenarios', () => ({ body: { scenarios: scenarioList() } }));
 
   route('POST', '/api/complaints', async ({ body, req, ip, rid, bytes }) => {
