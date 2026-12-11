@@ -23,7 +23,7 @@ Regenerate everything with `make screens` (real program runs; nothing is mocked)
 | `terminal/B3-sla-daemon.png` | `sla_daemon`: `SIGALRM` escalation on the FIFO, `SIGUSR1` reload, `SIGTERM` clean exit, events.log |
 | `terminal/B4-event-tail.png` | `event_tail`: `tail -f` in C printing appended lines |
 | `terminal/B5-ticketctl.png` | `ticketctl`: refund twice (exit 0 then 4), other room (exit 2), priority override, JSON |
-| `terminal/T1-make-test.png` | `make test`: shell 15/15, engine 19/19, API 14/14, smoke |
+| `terminal/T1-make-test.png` | `make test`: shell 15/15, engine 19/19, API 15/15, smoke |
 
 ## Website
 

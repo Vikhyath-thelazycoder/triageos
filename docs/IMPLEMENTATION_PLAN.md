@@ -142,9 +142,9 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-901 | Front sheet + certificate (4 name/USN placeholders) | PLANNED | — | — | — | college format | — | Matches given PDF |
-| T-902 | Part A chapters 1–6, Part B chapters 1–6 | PLANNED | T-703 | — | — | TNR 12 / 1.5 | — | All 12 sections present |
-| T-903 | Export `.docx` and `.pdf`, page numbers + header/footer | PLANNED | T-902 | — | — | — | open both | Fonts and margins as specified |
+| T-901 | Front sheet + certificate (4 name/USN placeholders) | READY_FOR_VERIFICATION | — | — | — | college format | — | Matches given PDF |
+| T-902 | Part A chapters 1–6, Part B chapters 1–6 | READY_FOR_VERIFICATION | T-703 | — | — | TNR 12 / 1.5 | — | All 12 sections present |
+| T-903 | Export `.docx` and `.pdf`, page numbers + header/footer | READY_FOR_VERIFICATION | T-902 | — | — | — | open both | Fonts and margins as specified |
 
 ## Change history
 
@@ -298,3 +298,5 @@ Objective: One report for all 4 members, college format, Word + PDF. Spec: [REPO
 | 2026-12-11 | T-801: PLANNED → IN_PROGRESS |
 | 2026-12-11 | T-801: IN_PROGRESS → READY_FOR_VERIFICATION (evidence: deliverables/TriageOS_Presentation.pptx, 10 slides; validate.py passes; every slide rendered via LibreOffice and checked for overflow; needs a human open in PowerPoint/Keynote) |
 | 2026-12-11 | Change (user request): Start demo and plain /admin join the `live` room, so phones on /live land on laptop 2; audience complaints (`source: "audience"`) get a traced desk auto-reply after 5 s unless the desk answers; /live shows the conversation (polls every 2 s). api.test 15/15, browser 22/22 |
+| 2026-12-11 | T-901/T-902/T-903: PLANNED → READY_FOR_VERIFICATION (evidence: deliverables/TriageOS_Report.docx + .pdf, built by deliverables/report/build_report.js; docx validate.py passes; every page rendered and checked; contents page numbers from a first PDF pass, no drift. Needs: marks criteria names checked against the college sheet, a human open in Word) |
+| 2026-12-11 | T-902: report cut from 87 to 18 pages at the team's request (15 body pages; code shown as short excerpts, chapters flow without page breaks; no VTU logo on the cover). New: deliverables/TriageOS_Explainer.pdf (7 pages, plain-language what/why/how, slide-by-slide guide, viva questions), built from deliverables/explainer/ by build_explainer.mjs |

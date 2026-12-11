@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TriageOS: what it is, why it exists, and how to explain it</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 4pt; letter-spacing: -0.5px; }
+  h2 { font-size: 16pt; margin: 22pt 0 6pt; color: #8a1c1c; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  code { font-family: Menlo, "Courier New", monospace; font-size: 9.5pt; background: #f2f2f4; padding: 0 3px; border-radius: 3px; }
+  .sub { font-size: 13pt; color: #555; margin-bottom: 14pt; }
+  .lead { font-size: 12.5pt; }
+  .box { background: #f6f4f1; border-radius: 8px; padding: 10pt 12pt; margin: 8pt 0 12pt; break-inside: avoid; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .say { border-left: 3px solid #8a1c1c; padding: 2pt 0 2pt 10pt; margin: 6pt 0 10pt; font-style: italic; color: #333; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 10pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 5pt 7pt; border-bottom: 1px solid #ddd; }
+  th { background: #efeae4; font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  .p0 { color: #b00020; font-weight: 700; } .p1 { color: #c75000; font-weight: 700; } .p2 { color: #8a6d00; font-weight: 700; }
+  .p3 { color: #2a6e2a; font-weight: 700; } .p4 { color: #555; font-weight: 700; }
+  .flow { display: flex; gap: 6pt; margin: 8pt 0 12pt; break-inside: avoid; }
+  .flow div { flex: 1; background: #fff; border: 1.5px solid #c9bfb4; border-radius: 8px; padding: 7pt; font-size: 9.5pt; line-height: 1.35; }
+  .flow b { display: block; font-size: 10.5pt; color: #8a1c1c; margin-bottom: 2pt; }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border-radius: 6px; border: 1px solid #ddd; }
+  figcaption { font-size: 9pt; color: #666; margin-top: 3pt; }
+  .two { display: flex; gap: 14pt; align-items: flex-start; }
+  .two > * { flex: 1; }
+  .keep { break-inside: avoid; }
+  td .say { display: block; border: 0; padding: 0; margin: 3pt 0 0; }
+  .qa dt { font-weight: 700; margin-top: 7pt; break-after: avoid; }
+  .qa dd { margin: 1pt 0 0 0; }
+  .small { font-size: 9.5pt; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>TriageOS</h1>
+<div class="sub">What it is, why it exists, what it does, and how to explain it.<br>A plain-language guide for anyone presenting the project or the slides.</div>
+
+<div class="box lead">
+<p><b>In one sentence:</b> TriageOS reads every customer complaint the moment it arrives. It decides what kind of problem it is and how urgent it is, and sends it to the right team with a deadline. If nobody answers in time, it raises the alarm by itself.</p>
+</div>
+
+<p>It was built for the <b>Unix System Programming (BCS515C)</b> IA Component 2 at SVIT by Vikas Reddy M K, Vikhyath M, Vinod Kumar K V and Vishrutha M D. Part A is written in Unix shell and Part B in C on Unix system calls. A website shows everything happening live. The live site is <b>https://triageos-kvpw.onrender.com</b>.</p>
+
+<h2>1. The problem: why this is needed</h2>
+<p>Picture the support inbox of an online shop. In one hour it receives:</p>
+<ul>
+  <li>"Is there a gift-wrap option?"</li>
+  <li>"Where is my parcel?"</li>
+  <li>"The app feels slow."</li>
+  <li>"I was charged twice: ₹4,998 for one order!"</li>
+</ul>
+<p>Most support desks answer these <b>first come, first served</b>. The customer who lost ₹4,998 waits behind three questions that could wait a day. This causes three real problems:</p>
+<table>
+  <tr><th>Problem</th><th>What it costs</th></tr>
+  <tr><td>Urgent cases wait</td><td>Customers who lost money, or whose account was hacked, wait the longest. They get angry, ask for chargebacks and leave bad reviews.</td></tr>
+  <tr><td>Sorting by hand is slow</td><td>An agent has to read every message just to decide what it is and who should take it. That is time not spent solving problems.</td></tr>
+  <tr><td>Deadlines slip silently</td><td>Shops promise answer times (an <b>SLA</b>, service-level agreement). Nobody notices a complaint going stale until the customer complains again.</td></tr>
+</table>
+<p>Hospitals solved the same problem long ago with <b>triage</b>: the patient who is bleeding is seen before the one with a sprained wrist, whatever order they arrived in. TriageOS does triage for complaints, which is where the name comes from.</p>
+
+<div class="keep"><h2>2. What TriageOS does</h2>
+<p>Every complaint goes through six steps. These six words are the whole project:</p>
+<div class="flow">
+  <div><b>1 Accept</b>From the shop website, a phone or the terminal, through one web API.</div>
+  <div><b>2 Classify</b>A small learning model decides the category: payment, security, refund…</div>
+  <div><b>3 Prioritise</b>Rules decide how serious it is; this gives a priority P0–P4 and a deadline.</div>
+  <div><b>4 Route</b>Each category has a team: Billing, Trust &amp; Safety, Logistics…</div>
+  <div><b>5 Escalate</b>A background program checks every second and raises late tickets.</div>
+  <div><b>6 Resolve</b>The desk replies or refunds (exactly once), and the customer rates it.</div>
+</div></div>
+
+<h3>The five priorities</h3>
+<table>
+  <tr><th>Priority</th><th>Meaning</th><th>Example</th><th>Deadline in the demo</th><th>In a real shop</th></tr>
+  <tr><td class="p0">P0</td><td>Emergency</td><td>"Someone hacked my account and placed an order"</td><td>60 seconds</td><td>15 minutes</td></tr>
+  <tr><td class="p1">P1</td><td>Urgent</td><td>"I was charged twice"</td><td>2 minutes</td><td>1 hour</td></tr>
+  <tr><td class="p2">P2</td><td>Important</td><td>"My parcel is late"</td><td>5 minutes</td><td>4 hours</td></tr>
+  <tr><td class="p3">P3</td><td>Normal</td><td>"I got the wrong colour"</td><td>15 minutes</td><td>1 day</td></tr>
+  <tr><td class="p4">P4</td><td>Can wait</td><td>"Please add gift wrap"</td><td>1 hour</td><td>3 days</td></tr>
+</table>
+<p>The demo deadlines are short on purpose, so the audience can watch an escalation happen during a six-minute presentation.</p>
+
+<h3>The six categories and their teams</h3>
+<table>
+  <tr><th>Category</th><th>Example</th><th>Team</th></tr>
+  <tr><td>security</td><td>"Someone changed my password and ordered things I did not buy"</td><td>Trust &amp; Safety</td></tr>
+  <tr><td>payment</td><td>"I was charged twice for one order"</td><td>Billing</td></tr>
+  <tr><td>refund</td><td>"I returned the item 10 days ago, no refund yet"</td><td>Billing</td></tr>
+  <tr><td>delivery</td><td>"My order was due Monday and has not arrived"</td><td>Logistics</td></tr>
+  <tr><td>product</td><td>"I got a black case instead of blue"</td><td>Fulfilment</td></tr>
+  <tr><td>feedback</td><td>"Please add a gift-wrap option"</td><td>Customer care</td></tr>
+</table>
+
+<h2>3. Who it helps, and how</h2>
+<table>
+  <tr><th>Who</th><th>How TriageOS helps them</th></tr>
+  <tr><td>Customers</td><td>Serious problems are answered first. They get an instant "we've received it, Billing is on it" reply instead of silence, and a refund can never be paid twice or lost.</td></tr>
+  <tr><td>Support agents</td><td>No more reading every message to sort it. The queue is already in the right order, each ticket shows <i>why</i> it got its priority, and agents act with one click (reply, refund, resolve).</td></tr>
+  <tr><td>Managers</td><td>Deadlines are watched by a machine, every second. A late ticket is raised automatically and a banner appears on the desk. Reports show the queue by priority and team.</td></tr>
+  <tr><td>The business</td><td>Fewer angry customers and chargebacks, SLA promises kept, and fewer staff hours spent sorting. Every decision can be explained afterwards from the log.</td></tr>
+</table>
+
+<h2>4. How it works, in plain words</h2>
+<p>Follow one complaint: <i>"I was charged twice, ₹4,998 for one order."</i></p>
+<ol>
+  <li><b>It arrives.</b> The customer types it on the shop website. The website sends it to the server (the <b>gateway</b>, a small Node.js program). The gateway only receives messages and updates the screens; it makes no decisions.</li>
+  <li><b>A new process is created for it (Part B, C).</b> The gateway starts a C program, <code>triage_worker</code>. That program uses the Unix calls <code>fork</code> and <code>execl</code> to start the shell classifier as a <i>child process</i>, and talks to it through two <b>pipes</b> (one-way channels between processes).</li>
+  <li><b>It is classified (Part A, shell).</b> The shell script <code>triage.sh</code> scores the words with a <b>Naive Bayes</b> model written in <code>awk</code>. Words like "charged" and "twice" point strongly to <i>payment</i>. Rules then raise the severity, because "twice" means a duplicate charge. A table gives <b>P1, Billing</b>.</li>
+  <li><b>It is saved safely (Part B).</b> The ticket is written to a file as a fixed 512-byte record, under an <code>fcntl</code> <b>lock</b>. If 100 complaints arrive at the same moment, no two can overwrite each other; our test proves this with 100 processes.</li>
+  <li><b>Everyone sees it.</b> The admin screen replays every step with real timings. The whole thing takes about <b>33 milliseconds</b>, and the customer gets an automatic reply a few seconds later.</li>
+  <li><b>The clock is watched (Part B).</b> A background program, <code>sla_daemon</code>, is woken every second by a <b>signal</b> (<code>SIGALRM</code>). If the 2-minute deadline passes, it raises the ticket to P0. It sends a message through a <b>FIFO</b> (a named pipe), and a red banner appears on the desk.</li>
+</ol>
+
+<h3>Why each design choice was made</h3>
+<table>
+  <tr><th>Choice</th><th>Why</th></tr>
+  <tr><td>Naive Bayes in awk, not a big AI model</td><td>It is fast (milliseconds), runs anywhere Unix runs, and is <b>explainable</b>: it can show the exact words that decided it. It reaches 95.3 % accuracy on held-out examples.</td></tr>
+  <tr><td>Rules on top of the model</td><td>The model knows <i>what</i> the complaint is about; business rules know how serious it is ("twice", "hacked", amounts over ₹2,000, waiting 7+ days, "urgent").</td></tr>
+  <tr><td>One process per complaint (fork + exec)</td><td>Each complaint is isolated: a crash or hang affects only that one, and a 10-second alarm kills a stuck classifier.</td></tr>
+  <tr><td>Text on stdin, never on a command line</td><td>A customer cannot type something that the shell would run as a command (<b>no command injection</b>).</td></tr>
+  <tr><td>Fixed 512-byte records with record locks</td><td>Ticket <i>n</i> is at byte <i>n</i> × 512, so it is found instantly without a database, and locking one record lets many writers work at once safely.</td></tr>
+  <tr><td>Signals and a FIFO for escalation</td><td>A timer signal is the simplest way to "check every second" without busy-waiting; a FIFO lets two unrelated programs talk.</td></tr>
+</table>
+
+<h2>5. What the audience sees in the demo</h2>
+<p>There are three screens, all on the same live website:</p>
+<div class="two">
+<div>
+<table>
+  <tr><th>Screen</th><th>Who uses it</th><th>What it shows</th></tr>
+  <tr><td><b>Shop</b><br><code>/store</code></td><td>Laptop 1, playing the customer</td><td>A shop called Kova: buy, pay, then complain; see the reply and refund receipt.</td></tr>
+  <tr><td><b>Admin</b><br><code>/admin</code></td><td>Laptop 2, on the projector</td><td>Left: the API steps animated (fork, pipes, lock). Right: the support desk queue.</td></tr>
+  <tr><td><b>Audience</b><br><code>/live</code></td><td>Anyone's phone, via the QR code</td><td>Tap a problem, send it, see it become a ticket and get a reply.</td></tr>
+</table>
+<p class="small">Pressing <b>Start demo</b> on the home page opens the shared live room, so phones on <code>/live</code> appear on the projector. The "private room" link is only for rehearsing alone.</p>
+</div>
+<figure style="flex:0 0 32%"><img src="../../docs/screens/web/W12-audience-phone.png" alt="Audience page on a phone"><figcaption>Audience page on a phone</figcaption></figure>
+</div>
+<figure><img src="../../docs/screens/web/W7-admin-verdict-queue.png" alt="Admin screen"><figcaption>Admin screen: the model's scores, the P1 verdict with its reasons, and the ticket at the top of the desk queue</figcaption></figure>
+
+<h2>6. The slides, one by one</h2>
+<p>For each slide: the point to make, and a line you can say.</p>
+<table>
+  <tr><th>#</th><th>Slide</th><th>What to explain</th></tr>
+  <tr><td>1</td><td>Title</td><td>Team, guide, subject. <span class="say">"TriageOS reads every complaint, decides how urgent it is and sends it to the right team. Part A is shell, Part B is C system calls."</span></td></tr>
+  <tr><td>2</td><td>The problem</td><td>First come, first served versus by priority. <span class="say">"A double charge should not queue behind gift wrap."</span></td></tr>
+  <tr><td>3</td><td>Six steps</td><td>Accept, classify, prioritise, route, escalate, resolve; each maps to a program. Mention what is out of scope (real payments, SMS, accounts).</td></tr>
+  <tr><td>4</td><td>Architecture</td><td>Follow one complaint: browser → gateway → <code>triage_worker</code> → pipe → <code>triage.sh</code> → locked record. Two background programs: <code>sla_daemon</code> and <code>event_tail</code>.</td></tr>
+  <tr><td>5</td><td>Part A</td><td>Eight shell scripts. <code>triage.sh</code> is the brain: words → awk score → grep rules → priority table. <code>train.sh</code> refuses to build a model below 85 %; ours scores 95.3 %.</td></tr>
+  <tr><td>6</td><td>Part B</td><td>The fork diagram: the child rewires its input and output to the pipes with <code>dup2</code> and becomes the classifier with <code>execl</code>; the parent writes, reads, waits, then locks one record.</td></tr>
+  <tr><td>7</td><td>Step by step</td><td>Real timings: 33 ms in total; almost all of it is waiting for the shell classifier, while the C calls take microseconds.</td></tr>
+  <tr><td>8</td><td>Live demo</td><td>Switch to the laptops. Customer complains → ticket appears → desk refunds → audience sends complaints from phones → watch an escalation.</td></tr>
+  <tr><td>9</td><td>Results</td><td>77/77 automated checks, 95.3 % accuracy (product 75 %, because it shares words with delivery), 100 parallel writers with no damage, a refund paid once even if clicked twice. Be honest: the training data is synthetic.</td></tr>
+  <tr><td>10</td><td>Learned / next</td><td>Unix pieces compose; concurrency needs locks; signals keep background work simple. Next: a real database, accounts, SMS/email, Kannada and Hindi. Leave the QR up for questions.</td></tr>
+</table>
+
+<h2>7. Questions you will likely be asked</h2>
+<dl class="qa">
+  <dt>What is the use of this project in real life?</dt>
+  <dd>Any business with a support inbox (shops, banks, food delivery, telecom) can use it to answer the most serious complaints first, route them to the right team automatically and never miss a promised response time.</dd>
+  <dt>Why not just use ChatGPT or a big AI model?</dt>
+  <dd>A small Naive Bayes model is fast, free, runs offline on any Unix machine and can explain itself (it shows the words that decided). For six categories it is accurate enough (95.3 %), and rules add the business knowledge.</dd>
+  <dt>How does Naive Bayes work?</dt>
+  <dd>From 360 example complaints it learns how often each word appears in each category. For a new complaint it adds up the evidence from its words for every category, and the highest score wins. Laplace smoothing stops an unseen word from ruling a category out.</dd>
+  <dt>Why <code>fork</code> and <code>exec</code> instead of <code>system()</code>?</dt>
+  <dd><code>system()</code> runs the text through a shell, which risks injection and gives no pipe to the child. With fork/exec and <code>dup2</code> we control the child's input and output and read its exit status.</dd>
+  <dt>What if two complaints arrive at the same moment?</dt>
+  <dd>Each gets its own process. <code>fcntl</code> locks on the record (and on byte 0 for the next ticket number) make the writes take turns, so nothing is corrupted. The test with 100 processes proves it.</dd>
+  <dt>How do you stop a refund being paid twice?</dt>
+  <dd>The refund reads and updates the ticket under one write lock. The second click sees "already refunded" and the program exits with code 4, so nothing changes.</dd>
+  <dt>What is a pipe and what is a FIFO?</dt>
+  <dd>A pipe is a one-way channel between a parent and child process. A FIFO is a pipe with a file name, so two unrelated programs (the daemon and the gateway) can use it.</dd>
+  <dt>Why does the signal handler only set a flag?</dt>
+  <dd>A signal can interrupt the program anywhere, and only a few functions are safe to call at that moment. So the handler sets a flag and the main loop does the work.</dd>
+  <dt>Is customer text safe to give to a shell script?</dt>
+  <dd>Yes: it goes in on standard input, never as a command-line argument or into <code>eval</code>, and is limited to 1,000 characters. A test sends text full of shell symbols and checks that nothing runs.</dd>
+  <dt>What does the Node gateway do, compared with the C code?</dt>
+  <dd>The gateway only speaks HTTP and pushes live updates to the screens. All classifying, storing and escalating is done by the shell and C programs.</dd>
+  <dt>What are the limitations?</dt>
+  <dd>The training data is synthetic and English-only, tickets are not kept permanently, and there are no real payments, SMS or user accounts. These are the next steps.</dd>
+</dl>
+
+<h2>8. Words you should know</h2>
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>Triage</td><td>Sorting cases by urgency, not by arrival order.</td></tr>
+  <tr><td>SLA</td><td>Service-level agreement: the time within which a complaint must be answered.</td></tr>
+  <tr><td>Escalation</td><td>Raising a late ticket's priority by one level and alerting the desk.</td></tr>
+  <tr><td>API</td><td>A way for programs to talk over the web: the website sends a complaint, the server replies with the ticket.</td></tr>
+  <tr><td>Process</td><td>A running program. <code>fork</code> copies one; <code>execl</code> replaces its program with another.</td></tr>
+  <tr><td>Pipe / FIFO</td><td>A one-way channel between processes; a FIFO has a file name.</td></tr>
+  <tr><td>Signal</td><td>A notification sent to a process, such as <code>SIGALRM</code> (timer) or <code>SIGTERM</code> (stop).</td></tr>
+  <tr><td>Record lock</td><td>An <code>fcntl</code> lock on part of a file, so only one writer changes a ticket at a time.</td></tr>
+  <tr><td>Naive Bayes</td><td>A simple model that classifies text by counting how often words appear in each category.</td></tr>
+  <tr><td>Hold-out accuracy</td><td>Accuracy measured on examples the model never saw during training (64 of 360).</td></tr>
+</table>
+
+<div class="box"><p><b>The one thing to remember:</b> TriageOS turns a messy inbox into an ordered, explained, deadline-watched queue. The shell does the thinking (Part A), C system calls make it safe and fast for many users at once (Part B), and the website lets everyone watch it happen.</p></div>
+
+</body>
+</html>

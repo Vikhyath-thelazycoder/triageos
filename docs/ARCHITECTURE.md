@@ -35,7 +35,7 @@ flowchart LR
 | Layer | Tech | Role |
 |---|---|---|
 | Presentation | Vite + TypeScript, GSAP, Three.js | Screens, ghost cursor, 3D, live updates |
-| Gateway | Node 20 + Express | HTTP, validation, rooms, SSE fan-out, scenario timeline. Holds **no** triage logic |
+| Gateway | Node 20, `node:http` (no npm packages) | HTTP, validation, rooms, SSE fan-out, scenario timeline. Holds **no** triage logic |
 | Engine (Part B) | C (POSIX) | Process creation, IPC, file storage with locks, signals |
 | Intelligence (Part A) | POSIX `sh` + `awk` | Naive Bayes classifier, rules, reports, tooling |
 
@@ -83,8 +83,8 @@ Messages and replies live in gateway memory per room (they are chat, not engine 
 
 ## 5. Rooms and the shared link
 
-- Visiting `/` creates a private room id (10 chars, `POST /api/rooms`) kept in `sessionStorage`; all SSE and writes are scoped to it.
-- `live` is the shared presentation room. Director controls there need the admin PIN (env `ADMIN_PIN`).
+- `live` is the shared presentation room: **Start demo**, `/admin`, `/store` and `/live` join it when the link names no room. Director controls there need the admin PIN (env `ADMIN_PIN`).
+- *Open a private room* (`/admin?new=1`) creates a 10-character room id (`POST /api/rooms`) kept in `sessionStorage`; the nav links and the QR carry it, and all SSE and writes are scoped to it.
 - Rooms idle for 30 min are dropped from memory; their records are skipped by the daemon.
 
 ## 6. Offline replay
